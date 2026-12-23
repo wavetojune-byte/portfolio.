@@ -1,0 +1,163 @@
+{
+  "event": {
+    "name": "Sarah & Mike's Wedding",
+    "date": "2025-06-15",
+    "budget": 25000,
+    "currency": "USD"
+  },
+  "expenses": [
+    {
+      "id": 1,
+      "name": "Venue Deposit",
+      "category": "venue",
+      "vendorId": 1,
+      "amount": 5000,
+      "status": "paid",
+      "dueDate": "2025-01-15",
+      "notes": "50% deposit for Grand Ballroom"
+    },
+    {
+      "id": 2,
+      "name": "Catering - Main Course",
+      "category": "catering",
+      "vendorId": 2,
+      "amount": 3200,
+      "status": "pending",
+      "dueDate": "2025-05-01",
+      "notes": "150 guests, plated dinner"
+    },
+    {
+      "id": 3,
+      "name": "Floral Arrangements",
+      "category": "decor",
+      "vendorId": 3,
+      "amount": 1800,
+      "status": "pending",
+      "dueDate": "2025-05-15",
+      "notes": "Ceremony arch, centerpieces, bouquets"
+    },
+    {
+      "id": 4,
+      "name": "Photography Package",
+      "category": "photography",
+      "vendorId": 4,
+      "amount": 2500,
+      "status": "paid",
+      "dueDate": "2025-02-01",
+      "notes": "8 hours coverage + engagement session"
+    },
+    {
+      "id": 5,
+      "name": "DJ & Sound System",
+      "category": "entertainment",
+      "vendorId": 5,
+      "amount": 1200,
+      "status": "pending",
+      "dueDate": "2025-05-20",
+      "notes": "5 hours + ceremony mic"
+    },
+    {
+      "id": 6,
+      "name": "Wedding Cake",
+      "category": "catering",
+      "vendorId": 6,
+      "amount": 650,
+      "status": "pending",
+      "dueDate": "2025-05-25",
+      "notes": "3-tier, vanilla & chocolate"
+    },
+    {
+      "id": 7,
+      "name": "Bridal Attire",
+      "category": "attire",
+      "vendorId": null,
+      "amount": 2100,
+      "status": "paid",
+      "dueDate": "2025-03-01",
+      "notes": "Dress + alterations"
+    },
+    {
+      "id": 8,
+      "name": "Transportation",
+      "category": "transport",
+      "vendorId": 7,
+      "amount": 800,
+      "status": "overdue",
+      "dueDate": "2025-04-01",
+      "notes": "Limo for wedding party"
+    }
+  ],
+  "vendors": [
+    {
+      "id": 1,
+      "name": "Grand Ballroom Events",
+      "category": "venue",
+      "contact": "Maria Rodriguez",
+      "email": "maria@grandballroom.com",
+      "phone": "+1 (555) 123-4567",
+      "address": "123 Celebration Ave, Springfield",
+      "notes": "Includes tables, chairs, linens"
+    },
+    {
+      "id": 2,
+      "name": "Savory Delights Catering",
+      "category": "catering",
+      "contact": "James Chen",
+      "email": "james@savorydelights.com",
+      "phone": "+1 (555) 234-5678",
+      "address": "456 Flavor St, Springfield",
+      "notes": "Tasting scheduled for March 15"
+    },
+    {
+      "id": 3,
+      "name": "Bloom & Petal Florals",
+      "category": "decor",
+      "contact": "Sarah Bloom",
+      "email": "sarah@bloompetal.com",
+      "phone": "+1 (555) 345-6789",
+      "address": "789 Garden Rd, Springfield",
+      "notes": "Seasonal flowers, eco-friendly"
+    },
+    {
+      "id": 4,
+      "name": "Lens & Light Photography",
+      "category": "photography",
+      "contact": "David Kim",
+      "email": "david@lenslight.com",
+      "phone": "+1 (555) 456-7890",
+      "address": "321 Shutter Ln, Springfield",
+      "notes": "Second shooter included"
+    },
+    {
+      "id": 5,
+      "name": "Rhythm Masters DJ",
+      "category": "entertainment",
+      "contact": "Mike Rhythm",
+      "email": "mike@rhythmmasters.com",
+      "phone": "+1 (555) 567-8901",
+      "address": "654 Beat Blvd, Springfield",
+      "notes": "Backup equipment guaranteed"
+    },
+    {
+      "id": 6,
+      "name": "Sweet Crumb Bakery",
+      "category": "catering",
+      "contact": "Lisa Baker",
+      "email": "lisa@sweetcrumb.com",
+      "phone": "+1 (555) 678-9012",
+      "address": "987 Sugar St, Springfield",
+      "notes": "Gluten-free options available"
+    },
+    {
+      "id": 7,
+      "name": "Elite Limo Service",
+      "category": "transport",
+      "contact": "Robert Driver",
+      "email": "robert@elitelimo.com",
+      "phone": "+1 (555) 789-0123",
+      "address": "147 Luxury Dr, Springfield",
+      "notes": "3 vehicles, champagne included"
+    }
+  ],
+  "exportedAt": "2026-12-23T11:34:06.180Z"
+}

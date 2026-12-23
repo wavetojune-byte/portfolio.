@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Event Budget Tracker — Track expenses, manage vendors, and stay on budget for your events">
+  <title>Event Budget Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Color Tokens */
+      --color-primary: #4f46e5;
+      --color-primary-hover: #4338ca;
+      --color-primary-press: #3730a3;
+      --color-primary-soft: #eef2ff;
+      --color-primary-text: #ffffff;
+
+      --color-success: #10b981;
+      --color-success-soft: #ecfdf5;
+      --color-warning: #f59e0b;
+      --color-warning-soft: #fffbeb;
+      --color-error: #ef4444;
+      --color-error-soft: #fef2f2;
+
+      --color-ink: #0f172a;
+      --color-ink-secondary: #334155;
+      --color-ink-muted: #64748b;
+      --color-ink-subtle: #94a3b8;
+
+      --color-canvas: #ffffff;
+      --color-canvas-soft: #f8fafc;
+      --color-canvas-elevated: #ffffff;
+
+      --color-hairline: #e2e8f0;
+      --color-hairline-strong: #cbd5e1;
+
+      --color-focus: #4f46e5;
+
+      /* Typography */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, monospace;
+
+      --text-display-xl: clamp(36px, 4vw, 48px);
+      --text-display-lg: clamp(28px, 3vw, 36px);
+      --text-display-md: clamp(24px, 2.5vw, 30px);
+      --text-heading-lg: 22px;
+      --text-heading-md: 20px;
+      --text-heading-sm: 18px;
+      --text-body-lg: 16px;
+      --text-body-md: 15px;
+      --text-body-sm: 13px;
+      --text-caption: 12px;
+      --text-button: 14px;
+
+      --weight-light: 300;
+      --weight-normal: 400;
+      --weight-medium: 500;
+      --weight-semibold: 600;
+      --weight-bold: 700;
+
+      --tracking-tight: -0.02em;
+      --tracking-normal: 0;
+      --tracking-wide: 0.02em;
+
+      /* Spacing */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-20: 80px;
+
+      /* Border Radius */
+      --radius-xs: 4px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-pill: 9999px;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+
+      /* Transitions */
+      --transition-fast: 120ms ease;
+      --transition-normal: 200ms ease;
+      --transition-slow: 300ms ease;
+
+      /* Z-index */
+      --z-dropdown: 100;
+      --z-modal: 200;
+      --z-toast: 300;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-body-md);
+      font-weight: var(--weight-normal);
+      line-height: 1.5;
+      color: var(--color-ink);
+      background-color: var(--color-canvas-soft);
+      min-height: 100vh;
+    }
+
+    /* Layout */
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: var(--color-canvas);
+      border-bottom: 1px solid var(--color-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      text-decoration: none;
+      color: var(--color-ink);
+    }
+
+    .header-brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--color-primary);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-text);
+    }
+
+    .header-brand-text {
+      font-size: var(--text-heading-md);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-6);
+      width: 100%;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-family: var(--font-sans);
+      font-size: var(--text-button);
+      font-weight: var(--weight-medium);
+      line-height: 1;
+      border: none;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-primary-text);
+      padding: var(--space-2) var(--space-5);
+      height: 40px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--color-primary-press);
+    }
+
+    .btn-secondary {
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      padding: var(--space-2) var(--space-5);
+      height: 40px;
+      border: 1px solid var(--color-hairline);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--color-canvas-soft);
+      border-color: var(--color-hairline-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-ink-secondary);
+      padding: var(--space-2) var(--space-4);
+      height: 36px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--color-canvas-soft);
+      color: var(--color-ink);
+    }
+
+    .btn-sm {
+      padding: var(--space-1) var(--space-3);
+      height: 32px;
+      font-size: var(--text-body-sm);
+    }
+
+    .btn-icon {
+      padding: var(--space-2);
+      width: 40px;
+      height: 40px;
+    }
+
+    .btn-icon.btn-sm {
+      width: 32px;
+      height: 32px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--color-canvas-elevated);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: var(--text-heading-md);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-tight);
+      color: var(--color-ink);
+    }
+
+    .card-subtitle {
+      font-size: var(--text-body-sm);
+      color: var(--color-ink-muted);
+      margin-top: var(--space-1);
+    }
+
+    .card-body {
+      padding: var(--space-6);
+    }
+
+    .card-footer {
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--color-hairline);
+      background: var(--color-canvas-soft);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: var(--space-5);
+    }
+
+    .form-label {
+      display: block;
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-medium);
+      color: var(--color-ink-secondary);
+      margin-bottom: var(--space-2);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: var(--text-body-md);
+      font-weight: var(--weight-normal);
+      color: var(--color-ink);
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      height: 44px;
+      transition: all var(--transition-fast);
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-soft);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--color-ink-subtle);
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+      height: auto;
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right var(--space-3) center;
+      padding-right: var(--space-10);
+    }
+
+    .form-error {
+      font-size: var(--text-caption);
+      color: var(--color-error);
+      margin-top: var(--space-1);
+      display: none;
+    }
+
+    .form-group.has-error .form-error {
+      display: block;
+    }
+
+    .form-group.has-error .form-input,
+    .form-group.has-error .form-select,
+    .form-group.has-error .form-textarea {
+      border-color: var(--color-error);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Input with prefix */
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: var(--space-4);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-ink-muted);
+      font-size: var(--text-body-md);
+      font-weight: var(--weight-medium);
+      pointer-events: none;
+    }
+
+    .input-wrapper .form-input {
+      padding-left: var(--space-10);
+    }
+
+    /* Budget Summary Cards */
+    .budget-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-5);
+      margin-bottom: var(--space-8);
+    }
+
+    .summary-card {
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .summary-card.budget::before { background: var(--color-primary); }
+    .summary-card.spent::before { background: var(--color-error); }
+    .summary-card.remaining::before { background: var(--color-success); }
+    .summary-card.vendors::before { background: var(--color-warning); }
+
+    .summary-label {
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-medium);
+      color: var(--color-ink-muted);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wide);
+      margin-bottom: var(--space-2);
+    }
+
+    .summary-value {
+      font-size: var(--text-display-md);
+      font-weight: var(--weight-bold);
+      letter-spacing: var(--tracking-tight);
+      color: var(--color-ink);
+      line-height: 1.1;
+    }
+
+    .summary-value.positive { color: var(--color-success); }
+    .summary-value.negative { color: var(--color-error); }
+    .summary-value.warning { color: var(--color-warning); }
+
+    .summary-change {
+      font-size: var(--text-body-sm);
+      color: var(--color-ink-muted);
+      margin-top: var(--space-2);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      height: 8px;
+      background: var(--color-canvas-soft);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-top: var(--space-4);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width var(--transition-normal), background var(--transition-normal);
+    }
+
+    .progress-fill.on-track { background: var(--color-success); }
+    .progress-fill.warning { background: var(--color-warning); }
+    .progress-fill.over-budget { background: var(--color-error); }
+
+    /* Expense Table */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-hairline);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-body-sm);
+    }
+
+    .table thead {
+      background: var(--color-canvas-soft);
+    }
+
+    .table th {
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+      color: var(--color-ink-muted);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wide);
+      border-bottom: 1px solid var(--color-hairline);
+      white-space: nowrap;
+    }
+
+    .table td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-hairline);
+      color: var(--color-ink);
+      vertical-align: middle;
+    }
+
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table tbody tr:hover td {
+      background: var(--color-canvas-soft);
+    }
+
+    .table .expense-name {
+      font-weight: var(--weight-medium);
+      color: var(--color-ink);
+    }
+
+    .table .expense-category {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+      text-transform: capitalize;
+    }
+
+    .table .expense-amount {
+      font-family: var(--font-mono);
+      font-size: var(--text-body-md);
+      font-weight: var(--weight-medium);
+      tabular-nums: true;
+    }
+
+    .table .expense-amount.negative { color: var(--color-error); }
+    .table .expense-amount.positive { color: var(--color-success); }
+
+    .table .expense-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+    }
+
+    .status-paid { background: var(--color-success-soft); color: var(--color-success); }
+    .status-pending { background: var(--color-warning-soft); color: var(--color-warning); }
+    .status-overdue { background: var(--color-error-soft); color: var(--color-error); }
+
+    .table .expense-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .action-btn {
+      background: transparent;
+      border: none;
+      padding: var(--space-2);
+      border-radius: var(--radius-sm);
+      color: var(--color-ink-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .action-btn:hover {
+      background: var(--color-canvas-soft);
+      color: var(--color-ink);
+    }
+
+    .action-btn.delete:hover {
+      background: var(--color-error-soft);
+      color: var(--color-error);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-16) var(--space-8);
+      color: var(--color-ink-muted);
+    }
+
+    .empty-state-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--space-4);
+      background: var(--color-canvas-soft);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-ink-subtle);
+    }
+
+    .empty-state-title {
+      font-size: var(--text-heading-md);
+      font-weight: var(--weight-semibold);
+      color: var(--color-ink);
+      margin-bottom: var(--space-2);
+    }
+
+    .empty-state-text {
+      font-size: var(--text-body-md);
+      max-width: 320px;
+      margin: 0 auto var(--space-6);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: var(--z-modal);
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--transition-normal);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--color-canvas);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.95) translateY(20px);
+      transition: transform var(--transition-normal);
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: var(--text-heading-md);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      padding: var(--space-2);
+      border-radius: var(--radius-sm);
+      color: var(--color-ink-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--color-canvas-soft);
+      color: var(--color-ink);
+    }
+
+    .modal-body {
+      padding: var(--space-6);
+    }
+
+    .modal-footer {
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--color-hairline);
+      background: var(--color-canvas-soft);
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+
+    /* Category Colors */
+    .category-venue { background: #ede9fe; color: #5b21b6; }
+    .category-catering { background: #fef3c7; color: #92400e; }
+    .category-decor { background: #fce7f3; color: #9d174d; }
+    .category-entertainment { background: #dbeafe; color: #1e40af; }
+    .category-photography { background: #fef08a; color: #854d0e; }
+    .category-transport { background: #e0e7ff; color: #3730a3; }
+    .category-attire { background: #fecaca; color: #991b1b; }
+    .category-stationery { background: #dcfce7; color: #166534; }
+    .category-gifts { background: #fae8ff; color: #86198f; }
+    .category-other { background: #f1f5f9; color: #475569; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: var(--space-6);
+      right: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      z-index: var(--z-toast);
+    }
+
+    .toast {
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      min-width: 280px;
+      max-width: 400px;
+      animation: slideIn var(--transition-normal);
+    }
+
+    .toast.success { border-left: 4px solid var(--color-success); }
+    .toast.error { border-left: 4px solid var(--color-error); }
+    .toast.warning { border-left: 4px solid var(--color-warning); }
+
+    .toast-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .toast-content {
+      flex: 1;
+    }
+
+    .toast-title {
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-semibold);
+      color: var(--color-ink);
+      margin-bottom: var(--space-1);
+    }
+
+    .toast-message {
+      font-size: var(--text-body-sm);
+      color: var(--color-ink-muted);
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      padding: var(--space-1);
+      color: var(--color-ink-subtle);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .toast-close:hover {
+      background: var(--color-canvas-soft);
+      color: var(--color-ink);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Vendor Cards */
+    .vendor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-5);
+    }
+
+    .vendor-card {
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      transition: all var(--transition-fast);
+    }
+
+    .vendor-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-hairline-strong);
+    }
+
+    .vendor-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .vendor-name {
+      font-size: var(--text-heading-sm);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-tight);
+      color: var(--color-ink);
+    }
+
+    .vendor-category {
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-pill);
+      text-transform: capitalize;
+    }
+
+    .vendor-details {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .vendor-detail {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-body-sm);
+      color: var(--color-ink-secondary);
+    }
+
+    .vendor-detail-label {
+      color: var(--color-ink-muted);
+      min-width: 80px;
+    }
+
+    .vendor-detail-value {
+      font-weight: var(--weight-medium);
+    }
+
+    .vendor-actions {
+      display: flex;
+      gap: var(--space-2);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--color-hairline);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .main {
+        padding: var(--space-6) var(--space-5);
+      }
+
+      .budget-summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: var(--space-3) var(--space-4);
+      }
+
+      .main {
+        padding: var(--space-5) var(--space-4);
+      }
+
+      .budget-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .card-footer {
+        flex-direction: column-reverse;
+        width: 100%;
+      }
+
+      .card-footer .btn {
+        width: 100%;
+      }
+
+      .modal {
+        margin: var(--space-4);
+        max-height: calc(100vh - 2rem);
+      }
+
+      .toast-container {
+        left: var(--space-4);
+        right: var(--space-4);
+        bottom: var(--space-4);
+      }
+
+      .toast {
+        min-width: 0;
+      }
+
+      .table th:nth-child(3),
+      .table td:nth-child(3),
+      .table th:nth-child(4),
+      .table td:nth-child(4) {
+        display: none;
+      }
+    }
+
+    /* Utilities */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .flex { display: flex; }
+    .flex-1 { flex: 1; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: var(--space-2); }
+    .gap-3 { gap: var(--space-3); }
+    .gap-4 { gap: var(--space-4); }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .mt-4 { margin-top: var(--space-4); }
+    .mt-6 { margin-top: var(--space-6); }
+    .mb-2 { margin-bottom: var(--space-2); }
+    .mb-4 { margin-bottom: var(--space-4); }
+
+    /* Icon sizing */
+    .icon-sm { width: 16px; height: 16px; }
+    .icon-md { width: 20px; height: 20px; }
+    .icon-lg { width: 24px; height: 24px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header" role="banner">
+      <div class="header-inner">
+        <a href="#" class="header-brand" aria-label="Event Budget Tracker - Home">
+          <span class="header-brand-icon" aria-hidden="true">
+            <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </span>
+          <span class="header-brand-text">BudgetTrack</span>
+        </a>
+
+        <div class="header-actions">
+          <button class="btn btn-secondary" id="exportBtn" aria-label="Export budget data">
+            <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Export</span>
+          </button>
+          <button class="btn btn-primary" id="addExpenseBtn" aria-label="Add new expense">
+            <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Add Expense</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main" role="main">
+      <!-- Event Info Section -->
+      <section class="card mb-6" aria-labelledby="eventInfoTitle">
+        <div class="card-header">
+          <div>
+            <h2 id="eventInfoTitle" class="card-title">Event Details</h2>
+            <p class="card-subtitle">Configure your event budget and track progress</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="editEventBtn" aria-label="Edit event details">
+            <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            Edit
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="eventName">Event Name</label>
+              <input type="text" class="form-input" id="eventName" value="Sarah & Mike's Wedding" placeholder="Enter event name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="eventDate">Event Date</label>
+              <input type="date" class="form-input" id="eventDate" value="2025-06-15">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="totalBudget">Total Budget</label>
+              <div class="input-wrapper">
+                <span class="input-prefix">$</span>
+                <input type="number" class="form-input" id="totalBudget" value="25000" min="0" step="100" placeholder="0">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="currency">Currency</label>
+              <select class="form-select" id="currency">
+                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD ($)</option>
+                <option value="AUD">AUD ($)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Budget Summary -->
+      <section aria-labelledby="budgetSummaryTitle">
+        <h2 id="budgetSummaryTitle" class="sr-only">Budget Overview</h2>
+        <div class="budget-summary" role="region" aria-label="Budget summary cards">
+          <article class="summary-card budget">
+            <p class="summary-label">Total Budget</p>
+            <p class="summary-value" id="totalBudgetDisplay">$25,000</p>
+          </article>
+          <article class="summary-card spent">
+            <p class="summary-label">Total Spent</p>
+            <p class="summary-value negative" id="totalSpentDisplay">$12,450</p>
+            <p class="summary-change">
+              <span id="spentPercent">49.8%</span> of budget
+            </p>
+          </article>
+          <article class="summary-card remaining">
+            <p class="summary-label">Remaining</p>
+            <p class="summary-value positive" id="remainingDisplay">$12,550</p>
+            <div class="progress-bar" role="progressbar" aria-valuenow="49.8" aria-valuemin="0" aria-valuemax="100" aria-label="Budget used">
+              <div class="progress-fill on-track" id="progressFill" style="width: 49.8%"></div>
+            </div>
+          </article>
+          <article class="summary-card vendors">
+            <p class="summary-label">Active Vendors</p>
+            <p class="summary-value" id="vendorCountDisplay">8</p>
+            <p class="summary-change">
+              <span id="pendingCount">3</span> pending payments
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Expenses Section -->
+      <section class="card mb-6" aria-labelledby="expensesTitle">
+        <div class="card-header">
+          <div>
+            <h2 id="expensesTitle" class="card-title">Expenses</h2>
+            <p class="card-subtitle">Track all event costs and payments</p>
+          </div>
+          <button class="btn btn-primary" id="addExpenseBtn2" aria-label="Add new expense">
+            <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add Expense
+          </button>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="table-container">
+            <table class="table" role="table">
+              <thead>
+                <tr>
+                  <th scope="col">Expense</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Vendor</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Due Date</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="emptyExpenses" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">
+              <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+              </svg>
+            </div>
+            <h3 class="empty-state-title">No expenses yet</h3>
+            <p class="empty-state-text">Add your first expense to start tracking your event budget.</p>
+            <button class="btn btn-primary" id="addFirstExpenseBtn">
+              <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Add Expense
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vendors Section -->
+      <section class="card" aria-labelledby="vendorsTitle">
+        <div class="card-header">
+          <div>
+            <h2 id="vendorsTitle" class="card-title">Vendors</h2>
+            <p class="card-subtitle">Manage vendor contacts and payments</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addVendorBtn" aria-label="Add new vendor">
+            <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+            </svg>
+            Add Vendor
+          </button>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="vendor-grid" id="vendorsGrid" role="list">
+            <!-- Populated by JS -->
+          </div>
+          <div id="emptyVendors" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">
+              <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+            </div>
+            <h3 class="empty-state-title">No vendors yet</h3>
+            <p class="empty-state-text">Add vendors to track contacts, contracts, and payment schedules.</p>
+            <button class="btn btn-primary" id="addFirstVendorBtn">
+              <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+              </svg>
+              Add Vendor
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Expense Modal -->
+  <div class="modal-overlay" id="expenseModal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="expenseModalTitle" class="modal-title">Add Expense</h3>
+        <button class="modal-close" id="closeExpenseModal" aria-label="Close modal">
+          <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="expenseForm" class="modal-body" novalidate>
+        <input type="hidden" id="expenseId">
+        <div class="form-group">
+          <label class="form-label" for="expenseName">Expense Name <span aria-hidden="true">*</span></label>
+          <input type="text" class="form-input" id="expenseName" required placeholder="e.g., Venue Deposit">
+          <p class="form-error" id="expenseNameError">Please enter an expense name</p>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="expenseCategory">Category <span aria-hidden="true">*</span></label>
+            <select class="form-select" id="expenseCategory" required>
+              <option value="">Select category</option>
+              <option value="venue">Venue</option>
+              <option value="catering">Catering</option>
+              <option value="decor">Decor & Flowers</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="photography">Photography/Videography</option>
+              <option value="transport">Transportation</option>
+              <option value="attire">Attire</option>
+              <option value="stationery">Stationery</option>
+              <option value="gifts">Gifts & Favors</option>
+              <option value="other">Other</option>
+            </select>
+            <p class="form-error" id="expenseCategoryError">Please select a category</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="expenseVendor">Vendor</label>
+            <select class="form-select" id="expenseVendor">
+              <option value="">Select vendor (optional)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="expenseAmount">Amount <span aria-hidden="true">*</span></label>
+            <div class="input-wrapper">
+              <span class="input-prefix" id="currencyPrefix">$</span>
+              <input type="number" class="form-input" id="expenseAmount" required min="0" step="0.01" placeholder="0.00">
+            </div>
+            <p class="form-error" id="expenseAmountError">Please enter a valid amount</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="expenseStatus">Status <span aria-hidden="true">*</span></label>
+            <select class="form-select" id="expenseStatus" required>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="expenseDueDate">Due Date</label>
+          <input type="date" class="form-input" id="expenseDueDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="expenseNotes">Notes</label>
+          <textarea class="form-textarea" id="expenseNotes" placeholder="Additional details..."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelExpenseBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveExpenseBtn" form="expenseForm">Save Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Vendor Modal -->
+  <div class="modal-overlay" id="vendorModal" role="dialog" aria-modal="true" aria-labelledby="vendorModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="vendorModalTitle" class="modal-title">Add Vendor</h3>
+        <button class="modal-close" id="closeVendorModal" aria-label="Close modal">
+          <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="vendorForm" class="modal-body" novalidate>
+        <input type="hidden" id="vendorId">
+        <div class="form-group">
+          <label class="form-label" for="vendorName">Vendor Name <span aria-hidden="true">*</span></label>
+          <input type="text" class="form-input" id="vendorName" required placeholder="e.g., Grand Ballroom Events">
+          <p class="form-error" id="vendorNameError">Please enter a vendor name</p>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="vendorCategory">Category <span aria-hidden="true">*</span></label>
+            <select class="form-select" id="vendorCategory" required>
+              <option value="">Select category</option>
+              <option value="venue">Venue</option>
+              <option value="catering">Catering</option>
+              <option value="decor">Decor & Flowers</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="photography">Photography/Videography</option>
+              <option value="transport">Transportation</option>
+              <option value="attire">Attire</option>
+              <option value="stationery">Stationery</option>
+              <option value="gifts">Gifts & Favors</option>
+              <option value="other">Other</option>
+            </select>
+            <p class="form-error" id="vendorCategoryError">Please select a category</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vendorContact">Contact Person</label>
+            <input type="text" class="form-input" id="vendorContact" placeholder="e.g., Jane Smith">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="vendorEmail">Email</label>
+            <input type="email" class="form-input" id="vendorEmail" placeholder="vendor@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vendorPhone">Phone</label>
+            <input type="tel" class="form-input" id="vendorPhone" placeholder="+1 (555) 000-0000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="vendorAddress">Address</label>
+          <textarea class="form-textarea" id="vendorAddress" placeholder="Full address..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="vendorNotes">Notes</label>
+          <textarea class="form-textarea" id="vendorNotes" placeholder="Contract details, payment terms, etc."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelVendorBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveVendorBtn" form="vendorForm">Save Vendor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Event Modal -->
+  <div class="modal-overlay" id="eventModal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="eventModalTitle" class="modal-title">Edit Event Details</h3>
+        <button class="modal-close" id="closeEventModal" aria-label="Close modal">
+          <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="eventForm" class="modal-body" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="editEventName">Event Name <span aria-hidden="true">*</span></label>
+          <input type="text" class="form-input" id="editEventName" required placeholder="Enter event name">
+          <p class="form-error" id="editEventNameError">Please enter an event name</p>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="editEventDate">Event Date</label>
+            <input type="date" class="form-input" id="editEventDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editTotalBudget">Total Budget <span aria-hidden="true">*</span></label>
+            <div class="input-wrapper">
+              <span class="input-prefix" id="editCurrencyPrefix">$</span>
+              <input type="number" class="form-input" id="editTotalBudget" required min="0" step="100" placeholder="0">
+            </div>
+            <p class="form-error" id="editTotalBudgetError">Please enter a valid budget</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editCurrency">Currency</label>
+          <select class="form-select" id="editCurrency">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CAD">CAD ($)</option>
+            <option value="AUD">AUD ($)</option>
+          </select>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelEventBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveEventBtn" form="eventForm">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle" class="modal-title">Confirm Delete</h3>
+        <button class="modal-close" id="closeDeleteModal" aria-label="Close modal">
+          <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--color-ink-secondary);">Are you sure you want to delete this item? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmDeleteBtn" style="background: var(--color-error);">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    // ============================================
+    // STATE MANAGEMENT
+    // ============================================
+    const state = {
+      event: {
+        name: "Sarah & Mike's Wedding",
+        date: "2025-06-15",
+        budget: 25000,
+        currency: "USD"
+      },
+      expenses: [
+        { id: 1, name: "Venue Deposit", category: "venue", vendorId: 1, amount: 5000, status: "paid", dueDate: "2025-01-15", notes: "50% deposit for Grand Ballroom" },
+        { id: 2, name: "Catering - Main Course", category: "catering", vendorId: 2, amount: 3200, status: "pending", dueDate: "2025-05-01", notes: "150 guests, plated dinner" },
+        { id: 3, name: "Floral Arrangements", category: "decor", vendorId: 3, amount: 1800, status: "pending", dueDate: "2025-05-15", notes: "Ceremony arch, centerpieces, bouquets" },
+        { id: 4, name: "Photography Package", category: "photography", vendorId: 4, amount: 2500, status: "paid", dueDate: "2025-02-01", notes: "8 hours coverage + engagement session" },
+        { id: 5, name: "DJ & Sound System", category: "entertainment", vendorId: 5, amount: 1200, status: "pending", dueDate: "2025-05-20", notes: "5 hours + ceremony mic" },
+        { id: 6, name: "Wedding Cake", category: "catering", vendorId: 6, amount: 650, status: "pending", dueDate: "2025-05-25", notes: "3-tier, vanilla & chocolate" },
+        { id: 7, name: "Bridal Attire", category: "attire", vendorId: null, amount: 2100, status: "paid", dueDate: "2025-03-01", notes: "Dress + alterations" },
+        { id: 8, name: "Transportation", category: "transport", vendorId: 7, amount: 800, status: "overdue", dueDate: "2025-04-01", notes: "Limo for wedding party" }
+      ],
+      vendors: [
+        { id: 1, name: "Grand Ballroom Events", category: "venue", contact: "Maria Rodriguez", email: "maria@grandballroom.com", phone: "+1 (555) 123-4567", address: "123 Celebration Ave, Springfield", notes: "Includes tables, chairs, linens" },
+        { id: 2, name: "Savory Delights Catering", category: "catering", contact: "James Chen", email: "james@savorydelights.com", phone: "+1 (555) 234-5678", address: "456 Flavor St, Springfield", notes: "Tasting scheduled for March 15" },
+        { id: 3, name: "Bloom & Petal Florals", category: "decor", contact: "Sarah Bloom", email: "sarah@bloompetal.com", phone: "+1 (555) 345-6789", address: "789 Garden Rd, Springfield", notes: "Seasonal flowers, eco-friendly" },
+        { id: 4, name: "Lens & Light Photography", category: "photography", contact: "David Kim", email: "david@lenslight.com", phone: "+1 (555) 456-7890", address: "321 Shutter Ln, Springfield", notes: "Second shooter included" },
+        { id: 5, name: "Rhythm Masters DJ", category: "entertainment", contact: "Mike Rhythm", email: "mike@rhythmmasters.com", phone: "+1 (555) 567-8901", address: "654 Beat Blvd, Springfield", notes: "Backup equipment guaranteed" },
+        { id: 6, name: "Sweet Crumb Bakery", category: "catering", contact: "Lisa Baker", email: "lisa@sweetcrumb.com", phone: "+1 (555) 678-9012", address: "987 Sugar St, Springfield", notes: "Gluten-free options available" },
+        { id: 7, name: "Elite Limo Service", category: "transport", contact: "Robert Driver", email: "robert@elitelimo.com", phone: "+1 (555) 789-0123", address: "147 Luxury Dr, Springfield", notes: "3 vehicles, champagne included" }
+      ],
+      nextExpenseId: 9,
+      nextVendorId: 8,
+      deleteTarget: { type: null, id: null }
+    };
+
+    const currencySymbols = {
+      USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$'
+    };
+
+    const categoryLabels = {
+      venue: 'Venue', catering: 'Catering', decor: 'Decor & Flowers',
+      entertainment: 'Entertainment', photography: 'Photography',
+      transport: 'Transportation', attire: 'Attire',
+      stationery: 'Stationery', gifts: 'Gifts & Favors', other: 'Other'
+    };
+
+    const statusLabels = { paid: 'Paid', pending: 'Pending', overdue: 'Overdue' };
+    const statusClasses = { paid: 'status-paid', pending: 'status-pending', overdue: 'status-overdue' };
+
+    // ============================================
+    // DOM ELEMENTS
+    // ============================================
+    const els = {
+      // Summary
+      totalBudgetDisplay: document.getElementById('totalBudgetDisplay'),
+      totalSpentDisplay: document.getElementById('totalSpentDisplay'),
+      remainingDisplay: document.getElementById('remainingDisplay'),
+      spentPercent: document.getElementById('spentPercent'),
+      progressFill: document.getElementById('progressFill'),
+      vendorCountDisplay: document.getElementById('vendorCountDisplay'),
+      pendingCount: document.getElementById('pendingCount'),
+
+      // Tables
+      expensesTableBody: document.getElementById('expensesTableBody'),
+      emptyExpenses: document.getElementById('emptyExpenses'),
+      vendorsGrid: document.getElementById('vendorsGrid'),
+      emptyVendors: document.getElementById('emptyVendors'),
+
+      // Modals
+      expenseModal: document.getElementById('expenseModal'),
+      vendorModal: document.getElementById('vendorModal'),
+      eventModal: document.getElementById('eventModal'),
+      deleteModal: document.getElementById('deleteModal'),
+
+      // Forms
+      expenseForm: document.getElementById('expenseForm'),
+      vendorForm: document.getElementById('vendorForm'),
+      eventForm: document.getElementById('eventForm'),
+
+      // Buttons
+      addExpenseBtn: document.getElementById('addExpenseBtn'),
+      addExpenseBtn2: document.getElementById('addExpenseBtn2'),
+      addFirstExpenseBtn: document.getElementById('addFirstExpenseBtn'),
+      addVendorBtn: document.getElementById('addVendorBtn'),
+      addFirstVendorBtn: document.getElementById('addFirstVendorBtn'),
+      editEventBtn: document.getElementById('editEventBtn'),
+      exportBtn: document.getElementById('exportBtn'),
+
+      // Modal controls
+      closeExpenseModal: document.getElementById('closeExpenseModal'),
+      closeVendorModal: document.getElementById('closeVendorModal'),
+      closeEventModal: document.getElementById('closeEventModal'),
+      closeDeleteModal: document.getElementById('closeDeleteModal'),
+      cancelExpenseBtn: document.getElementById('cancelExpenseBtn'),
+      cancelVendorBtn: document.getElementById('cancelVendorBtn'),
+      cancelEventBtn: document.getElementById('cancelEventBtn'),
+      cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
+      saveExpenseBtn: document.getElementById('saveExpenseBtn'),
+      saveVendorBtn: document.getElementById('saveVendorBtn'),
+      saveEventBtn: document.getElementById('saveEventBtn'),
+      confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
+
+      // Currency prefixes
+      currencyPrefix: document.getElementById('currencyPrefix'),
+      editCurrencyPrefix: document.getElementById('editCurrencyPrefix'),
+
+      // Toast
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    // ============================================
+    // UTILITY FUNCTIONS
+    // ============================================
+    function formatCurrency(amount, currency = 'USD') {
+      const symbol = currencySymbols[currency] || '$';
+      return `${symbol}${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr + 'T00:00:00');
+      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function showToast(message, type = 'success', title = '') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <svg class="toast-icon icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          ${type === 'success' ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>' :
+            type === 'error' ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>' :
+            '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'}
+        </svg>
+        <div class="toast-content">
+          ${title ? `<div class="toast-title">${title}</div>` : ''}
+          <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" aria-label="Dismiss">
+          <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      `;
+      toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+      els.toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    }
+
+    function openModal(modal) {
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      // Focus first focusable element
+      const focusable = modal.querySelector('input, select, textarea, button:not(.modal-close)');
+      if (focusable) setTimeout(() => focusable.focus(), 100);
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function closeAllModals() {
+      [els.expenseModal, els.vendorModal, els.eventModal, els.deleteModal].forEach(closeModal);
+    }
+
+    // ============================================
+    // RENDER FUNCTIONS
+    // ============================================
+    function updateSummary() {
+      const totalBudget = state.event.budget;
+      const totalSpent = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+      const remaining = totalBudget - totalSpent;
+      const spentPercent = totalBudget > 0 ? ((totalSpent / totalBudget) * 100).toFixed(1) : 0;
+      const pendingExpenses = state.expenses.filter(e => e.status === 'pending' || e.status === 'overdue').length;
+
+      const symbol = currencySymbols[state.event.currency] || '$';
+
+      els.totalBudgetDisplay.textContent = formatCurrency(totalBudget, state.event.currency);
+      els.totalSpentDisplay.textContent = formatCurrency(totalSpent, state.event.currency);
+      els.remainingDisplay.textContent = formatCurrency(remaining, state.event.currency);
+      els.spentPercent.textContent = `${spentPercent}%`;
+      els.progressFill.style.width = `${Math.min(spentPercent, 100)}%`;
+      els.vendorCountDisplay.textContent = state.vendors.length;
+      els.pendingCount.textContent = pendingExpenses;
+
+      // Update progress bar color
+      els.progressFill.className = 'progress-fill';
+      if (spentPercent >= 100) els.progressFill.classList.add('over-budget');
+      else if (spentPercent >= 80) els.progressFill.classList.add('warning');
+      else els.progressFill.classList.add('on-track');
+
+      // Update remaining color
+      els.remainingDisplay.className = 'summary-value';
+      if (remaining < 0) els.remainingDisplay.classList.add('negative');
+      else if (remaining < totalBudget * 0.2) els.remainingDisplay.classList.add('warning');
+      else els.remainingDisplay.classList.add('positive');
+    }
+
+    function renderExpenses() {
+      const tbody = els.expensesTableBody;
+      const symbol = currencySymbols[state.event.currency] || '$';
+
+      if (state.expenses.length === 0) {
+        tbody.innerHTML = '';
+        els.emptyExpenses.style.display = 'block';
+        return;
+      }
+
+      els.emptyExpenses.style.display = 'none';
+
+      tbody.innerHTML = state.expenses.map(expense => {
+        const vendor = state.vendors.find(v => v.id === expense.vendorId);
+        const categoryClass = `category-${expense.category}`;
+        return `
+          <tr data-id="${expense.id}">
+            <td>
+              <div class="expense-name">${escapeHtml(expense.name)}</div>
+              ${expense.notes ? `<div style="font-size: var(--text-caption); color: var(--color-ink-muted); margin-top: 2px;">${escapeHtml(expense.notes)}</div>` : ''}
+            </td>
+            <td>
+              <span class="expense-category ${categoryClass}">
+                ${categoryLabels[expense.category] || expense.category}
+              </span>
+            </td>
+            <td>${vendor ? escapeHtml(vendor.name) : '<span style="color: var(--color-ink-subtle);">—</span>'}</td>
+            <td class="expense-amount negative">${symbol}${escapeHtml(expense.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</td>
+            <td>
+              <span class="expense-status ${statusClasses[expense.status]}">
+                ${statusLabels[expense.status]}
+              </span>
+            </td>
+            <td>${formatDate(expense.dueDate)}</td>
+            <td>
+              <div class="expense-actions">
+                <button class="action-btn edit-expense" aria-label="Edit ${escapeHtml(expense.name)}" data-id="${expense.id}">
+                  <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button class="action-btn delete delete-expense" aria-label="Delete ${escapeHtml(expense.name)}" data-id="${expense.id}">
+                  <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Add event listeners
+      tbody.querySelectorAll('.edit-expense').forEach(btn => {
+        btn.addEventListener('click', () => openExpenseModal(parseInt(btn.dataset.id)));
+      });
+      tbody.querySelectorAll('.delete-expense').forEach(btn => {
+        btn.addEventListener('click', () => openDeleteModal('expense', parseInt(btn.dataset.id)));
+      });
+    }
+
+    function renderVendors() {
+      const grid = els.vendorsGrid;
+
+      if (state.vendors.length === 0) {
+        grid.innerHTML = '';
+        els.emptyVendors.style.display = 'block';
+        return;
+      }
+
+      els.emptyVendors.style.display = 'none';
+
+      grid.innerHTML = state.vendors.map(vendor => {
+        const categoryClass = `category-${vendor.category}`;
+        const expenseCount = state.expenses.filter(e => e.vendorId === vendor.id).length;
+        const totalAmount = state.expenses.filter(e => e.vendorId === vendor.id).reduce((sum, e) => sum + e.amount, 0);
+        const symbol = currencySymbols[state.event.currency] || '$';
+
+        return `
+          <article class="vendor-card" role="listitem" data-id="${vendor.id}">
+            <div class="vendor-card-header">
+              <h3 class="vendor-name">${escapeHtml(vendor.name)}</h3>
+              <span class="vendor-category ${categoryClass}">${categoryLabels[vendor.category]}</span>
+            </div>
+            <div class="vendor-details">
+              <div class="vendor-detail">
+                <span class="vendor-detail-label">Contact:</span>
+                <span class="vendor-detail-value">${escapeHtml(vendor.contact || '—')}</span>
+              </div>
+              <div class="vendor-detail">
+                <span class="vendor-detail-label">Email:</span>
+                <span class="vendor-detail-value">${escapeHtml(vendor.email || '—')}</span>
+              </div>
+              <div class="vendor-detail">
+                <span class="vendor-detail-label">Phone:</span>
+                <span class="vendor-detail-value">${escapeHtml(vendor.phone || '—')}</span>
+              </div>
+              <div class="vendor-detail">
+                <span class="vendor-detail-label">Expenses:</span>
+                <span class="vendor-detail-value">${expenseCount} items · ${symbol}${totalAmount.toLocaleString()}</span>
+              </div>
+            </div>
+            <div class="vendor-actions">
+              <button class="btn btn-ghost btn-sm edit-vendor" data-id="${vendor.id}" aria-label="Edit ${escapeHtml(vendor.name)}">
+                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Edit
+              </button>
+              <button class="btn btn-ghost btn-sm delete delete-vendor" data-id="${vendor.id}" aria-label="Delete ${escapeHtml(vendor.name)}">
+                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                Delete
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.edit-vendor').forEach(btn => {
+        btn.addEventListener('click', () => openVendorModal(parseInt(btn.dataset.id)));
+      });
+      grid.querySelectorAll('.delete-vendor').forEach(btn => {
+        btn.addEventListener('click', () => openDeleteModal('vendor', parseInt(btn.dataset.id)));
+      });
+    }
+
+    function updateVendorSelects() {
+      const selects = [document.getElementById('expenseVendor')];
+      selects.forEach(select => {
+        const currentValue = select.value;
+        select.innerHTML = '<option value="">Select vendor (optional)</option>' +
+          state.vendors.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+        select.value = currentValue;
+      });
+    }
+
+    function renderAll() {
+      updateSummary();
+      renderExpenses();
+      renderVendors();
+      updateVendorSelects();
+      updateCurrencyDisplay();
+    }
+
+    function updateCurrencyDisplay() {
+      const symbol = currencySymbols[state.event.currency] || '$';
+      els.currencyPrefix.textContent = symbol;
+      els.editCurrencyPrefix.textContent = symbol;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ============================================
+    // MODAL HANDLERS
+    // ============================================
+    function openExpenseModal(id = null) {
+      const isEdit = id !== null;
+      const expense = isEdit ? state.expenses.find(e => e.id === id) : null;
+
+      document.getElementById('expenseModalTitle').textContent = isEdit ? 'Edit Expense' : 'Add Expense';
+      document.getElementById('expenseId').value = isEdit ? id : '';
+      document.getElementById('expenseName').value = expense?.name || '';
+      document.getElementById('expenseCategory').value = expense?.category || '';
+      document.getElementById('expenseVendor').value = expense?.vendorId || '';
+      document.getElementById('expenseAmount').value = expense?.amount || '';
+      document.getElementById('expenseStatus').value = expense?.status || 'pending';
+      document.getElementById('expenseDueDate').value = expense?.dueDate || '';
+      document.getElementById('expenseNotes').value = expense?.notes || '';
+
+      clearFormErrors(els.expenseForm);
+      openModal(els.expenseModal);
+    }
+
+    function openVendorModal(id = null) {
+      const isEdit = id !== null;
+      const vendor = isEdit ? state.vendors.find(v => v.id === id) : null;
+
+      document.getElementById('vendorModalTitle').textContent = isEdit ? 'Edit Vendor' : 'Add Vendor';
+      document.getElementById('vendorId').value = isEdit ? id : '';
+      document.getElementById('vendorName').value = vendor?.name || '';
+      document.getElementById('vendorCategory').value = vendor?.category || '';
+      document.getElementById('vendorContact').value = vendor?.contact || '';
+      document.getElementById('vendorEmail').value = vendor?.email || '';
+      document.getElementById('vendorPhone').value = vendor?.phone || '';
+      document.getElementById('vendorAddress').value = vendor?.address || '';
+      document.getElementById('vendorNotes').value = vendor?.notes || '';
+
+      clearFormErrors(els.vendorForm);
+      openModal(els.vendorModal);
+    }
+
+    function openEventModal() {
+      document.getElementById('editEventName').value = state.event.name;
+      document.getElementById('editEventDate').value = state.event.date;
+      document.getElementById('editTotalBudget').value = state.event.budget;
+      document.getElementById('editCurrency').value = state.event.currency;
+
+      clearFormErrors(els.eventForm);
+      openModal(els.eventModal);
+    }
+
+    function openDeleteModal(type, id) {
+      state.deleteTarget = { type, id };
+      const item = type === 'expense'
+        ? state.expenses.find(e => e.id === id)
+        : state.vendors.find(v => v.id === id);
+      document.querySelector('#deleteModal .modal-body p').textContent =
+        `Are you sure you want to delete "${escapeHtml(item?.name || 'this item')}"? This action cannot be undone.`;
+      openModal(els.deleteModal);
+    }
+
+    function clearFormErrors(form) {
+      form.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
+    }
+
+    function showFormError(form, fieldId, message) {
+      const field = form.querySelector(`#${fieldId}`);
+      const group = field.closest('.form-group');
+      if (group) {
+        group.classList.add('has-error');
+        const errorEl = group.querySelector('.form-error');
+        if (errorEl) errorEl.textContent = message;
+      }
+    }
+
+    function validateExpenseForm() {
+      let valid = true;
+      const name = document.getElementById('expenseName').value.trim();
+      const category = document.getElementById('expenseCategory').value;
+      const amount = parseFloat(document.getElementById('expenseAmount').value);
+
+      if (!name) { showFormError(els.expenseForm, 'expenseName', 'Please enter an expense name'); valid = false; }
+      if (!category) { showFormError(els.expenseForm, 'expenseCategory', 'Please select a category'); valid = false; }
+      if (isNaN(amount) || amount < 0) { showFormError(els.expenseForm, 'expenseAmount', 'Please enter a valid amount'); valid = false; }
+
+      return valid;
+    }
+
+    function validateVendorForm() {
+      let valid = true;
+      const name = document.getElementById('vendorName').value.trim();
+      const category = document.getElementById('vendorCategory').value;
+
+      if (!name) { showFormError(els.vendorForm, 'vendorName', 'Please enter a vendor name'); valid = false; }
+      if (!category) { showFormError(els.vendorForm, 'vendorCategory', 'Please select a category'); valid = false; }
+
+      return valid;
+    }
+
+    function validateEventForm() {
+      let valid = true;
+      const name = document.getElementById('editEventName').value.trim();
+      const budget = parseFloat(document.getElementById('editTotalBudget').value);
+
+      if (!name) { showFormError(els.eventForm, 'editEventName', 'Please enter an event name'); valid = false; }
+      if (isNaN(budget) || budget < 0) { showFormError(els.eventForm, 'editTotalBudget', 'Please enter a valid budget'); valid = false; }
+
+      return valid;
+    }
+
+    // ============================================
+    // CRUD OPERATIONS
+    // ============================================
+    function saveExpense() {
+      if (!validateExpenseForm()) return;
+
+      const id = parseInt(document.getElementById('expenseId').value) || null;
+      const expense = {
+        id: id || state.nextExpenseId++,
+        name: document.getElementById('expenseName').value.trim(),
+        category: document.getElementById('expenseCategory').value,
+        vendorId: parseInt(document.getElementById('expenseVendor').value) || null,
+        amount: parseFloat(document.getElementById('expenseAmount').value),
+        status: document.getElementById('expenseStatus').value,
+        dueDate: document.getElementById('expenseDueDate').value || null,
+        notes: document.getElementById('expenseNotes').value.trim()
+      };
+
+      if (id) {
+        const index = state.expenses.findIndex(e => e.id === id);
+        if (index !== -1) state.expenses[index] = expense;
+        showToast('Expense updated successfully');
+      } else {
+        state.expenses.push(expense);
+        showToast('Expense added successfully');
+      }
+
+      closeModal(els.expenseModal);
+      renderAll();
+    }
+
+    function saveVendor() {
+      if (!validateVendorForm()) return;
+
+      const id = parseInt(document.getElementById('vendorId').value) || null;
+      const vendor = {
+        id: id || state.nextVendorId++,
+        name: document.getElementById('vendorName').value.trim(),
+        category: document.getElementById('vendorCategory').value,
+        contact: document.getElementById('vendorContact').value.trim(),
+        email: document.getElementById('vendorEmail').value.trim(),
+        phone: document.getElementById('vendorPhone').value.trim(),
+        address: document.getElementById('vendorAddress').value.trim(),
+        notes: document.getElementById('vendorNotes').value.trim()
+      };
+
+      if (id) {
+        const index = state.vendors.findIndex(v => v.id === id);
+        if (index !== -1) state.vendors[index] = vendor;
+        showToast('Vendor updated successfully');
+      } else {
+        state.vendors.push(vendor);
+        showToast('Vendor added successfully');
+      }
+
+      closeModal(els.vendorModal);
+      renderAll();
+    }
+
+    function saveEvent() {
+      if (!validateEventForm()) return;
+
+      state.event.name = document.getElementById('editEventName').value.trim();
+      state.event.date = document.getElementById('editEventDate').value;
+      state.event.budget = parseFloat(document.getElementById('editTotalBudget').value);
+      state.event.currency = document.getElementById('editCurrency').value;
+
+      document.getElementById('eventName').value = state.event.name;
+      document.getElementById('eventDate').value = state.event.date;
+      document.getElementById('totalBudget').value = state.event.budget;
+      document.getElementById('currency').value = state.event.currency;
+
+      showToast('Event details updated');
+      closeModal(els.eventModal);
+      renderAll();
+    }
+
+    function confirmDelete() {
+      const { type, id } = state.deleteTarget;
+      if (type === 'expense') {
+        state.expenses = state.expenses.filter(e => e.id !== id);
+        showToast('Expense deleted');
+      } else if (type === 'vendor') {
+        state.vendors = state.vendors.filter(v => v.id !== id);
+        state.expenses.forEach(e => { if (e.vendorId === id) e.vendorId = null; });
+        showToast('Vendor deleted');
+      }
+      state.deleteTarget = { type: null, id: null };
+      closeModal(els.deleteModal);
+      renderAll();
+    }
+
+    function exportData() {
+      const data = {
+        event: state.event,
+        expenses: state.expenses,
+        vendors: state.vendors,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.event.name.replace(/\s+/g, '_')}_budget_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Budget data exported');
+    }
+
+    // ============================================
+    // EVENT LISTENERS
+    // ============================================
+    function initEventListeners() {
+      // Add expense buttons
+      [els.addExpenseBtn, els.addExpenseBtn2, els.addFirstExpenseBtn].forEach(btn => {
+        btn.addEventListener('click', () => openExpenseModal());
+      });
+
+      // Add vendor buttons
+      [els.addVendorBtn, els.addFirstVendorBtn].forEach(btn => {
+        btn.addEventListener('click', () => openVendorModal());
+      });
+
+      // Edit event
+      els.editEventBtn.addEventListener('click', openEventModal);
+
+      // Export
+      els.exportBtn.addEventListener('click', exportData);
+
+      // Save buttons
+      els.saveExpenseBtn.addEventListener('click', saveExpense);
+      els.saveVendorBtn.addEventListener('click', saveVendor);
+      els.saveEventBtn.addEventListener('click', saveEvent);
+
+      // Cancel/Close buttons
+      [els.cancelExpenseBtn, els.closeExpenseModal].forEach(btn => btn.addEventListener('click', () => closeModal(els.expenseModal)));
+      [els.cancelVendorBtn, els.closeVendorModal].forEach(btn => btn.addEventListener('click', () => closeModal(els.vendorModal)));
+      [els.cancelEventBtn, els.closeEventModal].forEach(btn => btn.addEventListener('click', () => closeModal(els.eventModal)));
+      [els.cancelDeleteBtn, els.closeDeleteModal].forEach(btn => btn.addEventListener('click', () => closeModal(els.deleteModal)));
+      els.confirmDeleteBtn.addEventListener('click', confirmDelete);
+
+      // Close modal on overlay click
+      [els.expenseModal, els.vendorModal, els.eventModal, els.deleteModal].forEach(modal => {
+        modal.addEventListener('click', e => {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+
+      // Close on Escape key
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      // Form submissions
+      els.expenseForm.addEventListener('submit', e => { e.preventDefault(); saveExpense(); });
+      els.vendorForm.addEventListener('submit', e => { e.preventDefault(); saveVendor(); });
+      els.eventForm.addEventListener('submit', e => { e.preventDefault(); saveEvent(); });
+
+      // Sync event inputs
+      document.getElementById('eventName').addEventListener('change', e => { state.event.name = e.target.value; renderAll(); });
+      document.getElementById('eventDate').addEventListener('change', e => { state.event.date = e.target.value; renderAll(); });
+      document.getElementById('totalBudget').addEventListener('change', e => { state.event.budget = parseFloat(e.target.value) || 0; renderAll(); });
+      document.getElementById('currency').addEventListener('change', e => { state.event.currency = e.target.value; renderAll(); });
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    initEventListeners();
+    renderAll();
+  </script>
+</body>
+</html>

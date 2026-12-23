@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Engagement Report — Organic Growth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #171717;
+      --color-primary-hover: #141414;
+      --color-primary-soft: #fafafa;
+      --color-primary-text: #ffffff;
+
+      --color-success: #10b981;
+      --color-success-soft: #ecfdf5;
+      --color-warning: #f59e0b;
+      --color-warning-soft: #fffbeb;
+      --color-info: #3b82f6;
+      --color-info-soft: #eff6ff;
+      --color-muted: #64748b;
+      --color-muted-soft: #f1f5f9;
+
+      --color-ink: #0f172a;
+      --color-ink-secondary: #334155;
+      --color-ink-tertiary: #94a3b8;
+
+      --color-canvas: #ffffff;
+      --color-canvas-soft: #fafafa;
+      --color-canvas-elevated: #ffffff;
+
+      --color-hairline: #e2e8f0;
+      --color-hairline-strong: #cbd5e1;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, monospace;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(17, 24, 38, 0.07), 0 2px 4px -2px rgba(17, 24, 38, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(17, 24, 38, 0.08), 0 4px 6px -4px rgba(17, 24, 38, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; color: var(--color-ink); background: var(--color-canvas-soft); min-height: 100vh; padding: var(--space-8) var(--space-6); }
+
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    .header { margin-bottom: var(--space-8); }
+    .header h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-ink); margin-bottom: var(--space-2); }
+    .header p { color: var(--color-ink-secondary); font-size: 15px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-8); }
+    .kpi-card { background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6); text-align: center; transition: all 200ms ease; }
+    .kpi-card:hover { border-color: var(--color-hairline-strong); box-shadow: var(--shadow-md); }
+    .kpi-card.primary { border-color: var(--color-primary); }
+    .kpi-card.success { border-color: var(--color-success); }
+    .kpi-card.info { border-color: var(--color-info); }
+    .kpi-card.warning { border-color: var(--color-warning); }
+    .kpi-value { font-family: var(--font-mono); font-size: 36px; font-weight: 700; color: var(--color-primary); line-height: 1; }
+    .kpi-value.positive { color: var(--color-success); }
+    .kpi-value.negative { color: var(--color-warning); }
+    .kpi-value.warning { color: var(--color-info); }
+    .kpi-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-secondary); margin-top: var(--space-1); }
+    .kpi-delta { font-size: 12px; margin-top: var(--space-1); }
+    .kpi-delta.positive { color: var(--color-success); }
+    .kpi-delta.negative { color: var(--color-warning); }
+
+    .chart-section { margin-bottom: var(--space-8); }
+    .chart-section h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-ink); margin-bottom: var(--space-4); }
+    .placeholder-chart { background: var(--color-canvas-soft); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); height: 200px; display: flex; align-items: center; justify-content: center; color: var(--color-muted); font-size: 13px; }
+    .placeholder-chart small { display: block; margin-top: var(--space-2); color: var(--color-muted-soft); }
+
+    .section-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-ink); margin-bottom: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-hairline); }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table thead { background: var(--color-canvas-soft); }
+    .table th { text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-muted); border-bottom: 2px solid var(--color-hairline); }
+    .table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-hairline); vertical-align: top; }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover td { background: var(--color-canvas-soft); }
+    .table .text-right { text-align: right; }
+    .table .text-center { text-align: center; }
+    .table .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .table .avatar-icon { width: 28px; height: 28px; border-radius: 50%; background: var(--color-primary); color: var(--color-primary-text); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-right: var(--space-2); flex-shrink: 0; }
+    .table .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .table .status-active { background: var(--color-success); }
+    .table .status-inactive { background: var(--color-warning); }
+
+    .growth-bar { height: 8px; background: var(--color-canvas-soft); border-radius: var(--radius-pill); overflow: hidden; margin-top: var(--space-2); }
+    .growth-fill { height: 100%; border-radius: var(--radius-pill); transition: width 300ms ease, background 300ms ease; }
+    .growth-fill.success { background: var(--color-success); }
+    .growth-fill.warning { background: var(--color-warning); }
+    .growth-fill.info { background: var(--color-info); }
+
+    .post-card { background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-4); transition: all 200ms ease; }
+    .post-card:hover { border-color: var(--color-hairline-strong); }
+    .post-header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+    .post-author { font-weight: 500; color: var(--color-primary); }
+    .post-author small { color: var(--color-ink-secondary); font-size: 11px; }
+    .post-stats { display: flex; gap: var(--space-6); color: var(--color-ink-secondary); font-size: 12px; }
+    .post-stat { display: flex; align-items: center; gap: var(--space-1); }
+    .post-stat-value { font-family: var(--font-mono); font-weight: 600; }
+
+    .download-btns { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6); }
+    .download-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); font-family: var(--font-sans); font-size: 13px; font-weight: 500; border: none; border-radius: var(--radius-pill); cursor: pointer; transition: all 150ms ease; text-decoration: none; }
+    .download-btn-primary { background: var(--color-primary); color: var(--color-primary-text); }
+    .download-btn-primary:hover { background: var(--color-primary-hover); }
+    .download-btn-secondary { background: var(--color-canvas); color: var(--color-ink); border: 1px solid var(--color-hairline); }
+    .download-btn-secondary:hover { background: var(--color-canvas-soft); border-color: var(--color-hairline-strong); }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .header, .download-btns, .btn { display: none !important; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr) !important; }
+      .post-card { border: none; box-shadow: none; margin: 0; page-break-inside: avoid; }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: var(--space-4); font-size: 13px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .table { font-size: 12px; }
+      .table th, .table td { padding: var(--space-2) var(--space-3); }
+      .post-card { padding: var(--space-3) var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>LinkedIn Engagement Report</h1>
+      <p>Organic Growth Analysis — Q4 2026</p>
+    </header>
+
+    <!-- KPI Overview -->
+    <div class="kpi-grid">
+      <div class="kpi-card primary">
+        <div class="kpi-value" id="kpiFollowers">12.4K</div>
+        <div class="kpi-label">Total Followers</div>
+        <div class="kpi-delta positive">+2.3K (22.7% ↑)</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-value" id="kpiPosts">47</div>
+        <div class="kpi-label">Posts Published</div>
+        <div class="kpi-delta positive">+8 (20.5% ↑)</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-value" id="kpiEngagementRate">3.8%</div>
+        <div class="kpi-label">Avg. Engagement Rate</div>
+        <div class="kpi-delta positive">+0.7% (22.7% ↑)</div>
+      </div>
+      <div class="kpi-card warning">
+        <div class="kpi-value" id="kpiImpressions">89.3K</div>
+        <div class="kpi-label">Total Impressions</div>
+        <div class="kpi-delta positive">+23.4K (35.6% ↑)</div>
+      </div>
+    </div>
+
+    <!-- Growth Timeline -->
+    <section class="chart-section">
+      <h2>Follower Growth — Last 90 Days</h2>
+      <div class="placeholder-chart" id="placeholder-growth">
+        <svg width="100%" height="100%" viewBox="0 0 100 30" fill="none">
+          <path stroke="var(--color-primary)" stroke-width="2" fill="none" d="M5 25 Q25 15 45 20 Q65 25 85 15"/>
+          <text x="50" y="25" text-anchor="middle" fill="var(--color-muted)" font-size="11">Growth Trend</text>
+        </svg>
+        <small>Interactive chart would render here</small>
+      </div>
+    </section>
+
+    <!-- Engagement by Post Type -->
+    <section class="chart-section">
+      <h2>Engagement by Post Type</h2>
+      <div class="placeholder-chart" id="placeholder-post-types">
+        <svg width="100%" height="100%" viewBox="0 0 100 30" fill="none">
+          <path stroke="var(--color-info)" stroke-width="2" fill="none" d="M5 25 Q25 15 45 20 Q65 25 85 15"/>
+          <text x="50" y="25" text-anchor="middle" fill="var(--color-muted)" font-size="11">Post Type Breakdown</text>
+        </svg>
+        <small>Interactive chart would render here</small>
+      </div>
+    </section>
+
+    <!-- Top Performing Posts -->
+    <section class="section-title">Top Performing Posts</section>
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar-icon">TH</div>
+        <div>
+          <div class="post-author">Thread: "How I grew from 2K to 10K followers"</div>
+          <div>Posted 3 weeks ago • 8 min read</div>
+        </div>
+      </div>
+      <div class="post-stats">
+        <div class="post-stat"><div class="post-stat-value">12.3K</div><div>Views</div></div>
+        <div class="post-stat"><div class="post-stat-value">1.2K</div><div>Comments</div></div>
+        <div class="post-stat"><div class="post-stat-value">124</div><div>Reposts</div></div>
+        <div class="post-stat"><div class="post-stat-value">8.7%</div><div>Engagement Rate</div></div>
+      </div>
+    </div>
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar-icon">AI</div>
+        <div>
+          <div class="post-author">Article: "Remote Work Trends 2026"</div>
+          <div>Posted 1 month ago • 15 min read</div>
+        </div>
+      </div>
+      <div class="post-stats">
+        <div class="post-stat"><div class="post-stat-value">45.2K</div><div>Views</div></div>
+        <div class="post-stat"><div class="post-stat-value">3.1K</div><div>Comments</div></div>
+        <div class="post-stat"><div class="post-stat-value">47</div><div>Reposts</div></div>
+        <div class="post-stat"><div class="post-stat-value">5.2%</div><div>Engagement Rate</div></div>
+      </div>
+    </div>
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar-icon">💼</div>
+        <div>
+          <div class="post-author">Post: "3 Things I Wish I Knew Before My First Client"</div>
+          <div>Posted 2 weeks ago • 5 min read</div>
+        </div>
+      </div>
+      <div class="post-stats">
+        <div class="post-stat"><div class="post-stat-value">8.9K</div><div>Views</div></div>
+        <div class="post-stat"><div class="post-stat-value">634</div><div>Comments</div></div>
+        <div class="post-stat"><div class="post-stat-value">23</div><div>Reposts</div></div>
+        <div class="post-stat"><div class="post-stat-value">2.8%</div><div>Engagement Rate</div></div>
+      </div>
+    </div>
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar-icon">📊</div>
+        <div>
+          <div class="post-author">Post: "The Real ROI of LinkedIn Premium"</div>
+          <div>Posted 10 days ago • 6 min read</div>
+        </div>
+      </div>
+      <div class="post-stats">
+        <div class="post-stat"><div class="post-stat-value">3.2K</div><div>Views</div></div>
+        <div class="post-stat"><div class="post-stat-value">189</div><div>Comments</div></div>
+        <div class="post-stat"><div class="post-stat-value">8</div><div>Reposts</div></div>
+        <div class="post-stat"><div class="post-stat-value">1.1%</div><div>Engagement Rate</div></div>
+      </div>
+    </div>
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar-icon">⚡</div>
+        <div>
+          <div class="post-author">Post: "Why I Quit My 6-Figure Job"</div>
+          <div>Posted 5 days ago • 4 min read</div>
+        </div>
+      </div>
+      <div class="post-stats">
+        <div class="post-stat"><div class="post-stat-value">15.6K</div><div>Views</div></div>
+        <div class="post-stat"><div class="post-stat-value">892</div><div>Comments</div></div>
+        <div class="post-stat"><div class="post-stat-value">41</div><div>Reposts</div></div>
+        <div class="post-stat"><div class="post-stat-value">4.7%</div><div>Engagement Rate</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="download-btns">
+    <a href="#" class="download-btn download-btn-primary" onclick="downloadReport('html')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Download Full Report (HTML)
+    </a>
+    <a href="#" class="download-btn download-btn-secondary" onclick="downloadReport('csv')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Download CSV Data
+    </a>
+  </div>
+
+  <script>
+    // KPI data
+    const kpis = {
+      followers: { value: '12.4K', delta: '+2.3K (22.7% ↑)' },
+      posts: { value: '47', delta: '+8 (20.5% ↑)' },
+      engagementRate: { value: '3.8%', delta: '+0.7% (22.7% ↑)' },
+      impressions: { value: '89.3K', delta: '+23.4K (35.6% ↑)' }
+    };
+
+    Object.entries(kpis).forEach(([key, {value, delta}]) => {
+      document.getElementById(`kpi${key.charAt(0).toUpperCase() + key.slice(1)}`).textContent = value;
+      const deltaEl = document.getElementById(`kpi${key.charAt(0).toUpperCase() + key.slice(1)}`).nextElementSibling;
+      deltaEl.textContent = delta;
+    });
+
+    // Download functions
+    function downloadReport(type) {
+      const eventName = 'LinkedIn_Organic_Growth';
+      const date = new Date().toISOString().split('T')[0];
+
+      if (type === 'html') {
+        const html = document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${eventName}_report_${date}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('HTML report downloaded');
+      } else if (type === 'csv') {
+        let csv = '# LinkedIn Organic Growth Report\n';
+        csv += `# Date: ${date}\n`;
+        csv += '# Platform: LinkedIn\n`;
+        csv += '# Metric,Value,Change\n';
+        csv += `Total Followers,${kpis.followers.value},${kpis.followers.delta}\n`;
+        csv += `Posts Published,${kpis.posts.value},${kpis.posts.delta}\n`;
+        csv += `Avg. Engagement Rate,${kpis.engagementRate.value},${kpis.engagementRate.delta}\n`;
+        csv += `Total Impressions,${kpis.impressions.value},${kpis.impressions.delta}\n`;
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${eventName}_metrics_${date}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV data downloaded');
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.style.position = 'fixed';
+      toast.style.bottom = 'var(--space-6)';
+      toast.style.right = 'var(--space-6)';
+      toast.style.background = 'var(--color-canvas)';
+      toast.style.border = '1px solid var(--color-hairline)';
+      toast.style.borderRadius = 'var(--radius-lg)';
+      toast.style.padding = 'var(--space-4) var(--space-5)';
+      toast.style.boxShadow = 'var(--shadow-lg)';
+      toast.style.zIndex = '1000';
+      toast.style.maxWidth = '320px';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
+    }
+  </script>
+</body>
+</html>

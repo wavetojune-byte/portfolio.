@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataViz — Excel dashboards &amp; Canva design</title>
+<style>
+:root{
+  --primary:#141413;
+  --on-primary:#faf9f5;
+  --charcoal:#30302e;
+  --control-dark:#262624;
+  --canvas:#faf9f5;
+  --surface-card:#f5f4ed;
+  --surface-strong:#e8e6dc;
+  --surface-dark:#141413;
+  --hairline:#dedcd1;
+  --hairline-strong:#c2c0b6;
+  --ink-muted:#5e5d59;
+  --ink-subtle:#87867f;
+
+  /* data accents — used only inside artwork, never on chrome */
+  --data-green:#2f6b4f;
+  --data-teal:#31707f;
+  --data-ochre:#a97c2a;
+  --data-plum:#6c4a6b;
+  --data-tint-green:#e7ede7;
+  --data-tint-teal:#e3ebec;
+  --data-tint-ochre:#f0e9dc;
+  --data-tint-plum:#ece5ec;
+
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-serif:Georgia,'Times New Roman',serif;
+  --font-mono:'JetBrains Mono','SF Mono','Courier New',monospace;
+
+  --r-xs:4px; --r-sm:8px; --r-md:10px; --r-lg:12px; --r-xl:16px; --r-full:9999px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-sans);
+  background:var(--canvas);
+  color:var(--ink-muted);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+section{scroll-margin-top:96px}
+.container{max-width:1240px;margin:0 auto;padding:0 40px}
+.mono{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+
+/* ───────── nav ───────── */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(250,249,245,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--hairline);
+}
+.nav-inner{
+  max-width:1240px;margin:0 auto;padding:14px 40px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--primary);
+  display:grid;place-items:center;flex:none;
+}
+.logo-mark svg{display:block}
+.logo-word{
+  font-family:var(--font-serif);font-weight:700;font-size:21px;
+  color:var(--primary);letter-spacing:-.2px;line-height:1;
+}
+.logo-tag{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-subtle);display:block;margin-top:3px}
+
+.nav-links{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{
+  font-size:13.5px;font-weight:500;color:var(--charcoal);text-decoration:none;
+  padding:9px 17px;border-radius:var(--r-full);
+  border:1px solid transparent;cursor:pointer;white-space:nowrap;
+  transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+.nav-link:hover{background:var(--surface-card);border-color:var(--hairline);transform:translateY(-1px)}
+.nav-link.active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.nav-link.active:hover{background:var(--charcoal);border-color:var(--charcoal)}
+.nav-cta{
+  font-size:13.5px;font-weight:600;color:var(--on-primary);text-decoration:none;
+  background:var(--data-green);padding:10px 20px;border-radius:var(--r-full);
+  transition:background .18s,transform .18s;white-space:nowrap;
+}
+.nav-cta:hover{background:#255741;transform:translateY(-1px)}
+
+/* ───────── buttons ───────── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-sans);font-size:15px;font-weight:600;
+  padding:13px 26px;border-radius:var(--r-full);
+  text-decoration:none;cursor:pointer;border:1px solid transparent;
+  transition:background .18s,color .18s,border-color .18s,transform .18s;
+}
+.btn .arw{transition:transform .18s}
+.btn:hover .arw{transform:translateX(3px)}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--charcoal);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--primary);border-color:var(--hairline-strong)}
+.btn-ghost:hover{background:var(--surface-strong);transform:translateY(-2px)}
+.btn-light{background:var(--canvas);color:var(--primary)}
+.btn-light:hover{background:var(--surface-strong);transform:translateY(-2px)}
+
+/* ───────── hero ───────── */
+.hero{
+  position:relative;padding:80px 0 96px;overflow:hidden;
+  background-image:
+    linear-gradient(var(--hairline) 1px,transparent 1px),
+    linear-gradient(90deg,var(--hairline) 1px,transparent 1px);
+  background-size:40px 40px;
+  background-position:-1px -1px;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,var(--canvas) 25%,rgba(250,249,245,.55) 70%,rgba(250,249,245,.95) 100%);
+}
+.hero-inner{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--charcoal);background:var(--surface-card);
+  border:1px solid var(--hairline);border-radius:var(--r-full);
+  padding:6px 13px;margin-bottom:22px;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--data-green);flex:none}
+h1.hero-h{
+  font-family:var(--font-sans);font-weight:700;font-size:clamp(34px,4.6vw,56px);
+  line-height:1.06;letter-spacing:-.035em;color:var(--primary);margin-bottom:18px;
+}
+h1.hero-h em{
+  font-family:var(--font-serif);font-weight:500;font-style:normal;letter-spacing:-.02em;
+  background:linear-gradient(180deg,transparent 64%,var(--surface-strong) 64%);
+  padding:0 2px;
+}
+.hero-sub{
+  font-family:var(--font-serif);font-size:19px;line-height:1.5;color:var(--ink-muted);
+  max-width:44ch;margin-bottom:32px;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;border-top:1px solid var(--hairline);padding-top:22px}
+.stat-n{font-family:var(--font-serif);font-size:26px;font-weight:700;color:var(--primary);line-height:1}
+.stat-l{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-subtle);margin-top:6px}
+
+/* dashboard mock */
+.mock{
+  background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-xl);
+  padding:22px;position:relative;
+}
+.mock-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.mock-kpi{display:flex;align-items:baseline;gap:8px}
+.mock-kpi b{font-family:var(--font-serif);font-size:32px;font-weight:700;color:var(--primary);line-height:1}
+.mock-kpi span{font-family:var(--font-mono);font-size:10px;color:var(--data-green);letter-spacing:.08em}
+.mock-label{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-subtle)}
+.mock-chart{display:flex;align-items:flex-end;gap:9px;height:118px;padding-top:8px;border-bottom:1px solid var(--hairline)}
+.bar{
+  flex:1;border-radius:5px 5px 0 0;background:var(--surface-strong);
+  transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.bar.is-on{background:var(--data-green)}
+.bar.is-mid{background:#7fae95}
+@keyframes grow{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+.mock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.chips{display:flex;gap:6px}
+.chip{
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--charcoal);background:var(--surface-strong);border-radius:var(--r-xs);padding:4px 8px;
+}
+
+/* ───────── strip ───────── */
+.strip{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);background:var(--surface-card)}
+.strip-inner{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+  padding:16px 40px;max-width:1240px;margin:0 auto;
+}
+.strip-label{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-subtle);margin-right:6px}
+.tool{
+  font-size:12.5px;font-weight:500;color:var(--charcoal);background:var(--canvas);
+  border:1px solid var(--hairline);border-radius:var(--r-full);padding:5px 13px;
+}
+
+/* ───────── section head ───────── */
+.sec{padding:88px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sec-kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-subtle);display:block;margin-bottom:12px}
+h2.sec-h{
+  font-family:var(--font-sans);font-weight:700;font-size:clamp(26px,3vw,36px);
+  letter-spacing:-.03em;color:var(--primary);line-height:1.1;
+}
+h2.sec-h em{font-family:var(--font-serif);font-weight:500;font-style:normal;letter-spacing:-.015em}
+
+/* ───────── services ───────── */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.svc{
+  background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--r-xl);
+  padding:28px;display:flex;flex-direction:column;gap:14px;
+  transition:transform .2s,border-color .2s,background .2s;
+}
+.svc:hover{transform:translateY(-4px);border-color:var(--hairline-strong);background:#f8f7f1}
+.svc-icon{
+  width:44px;height:44px;border-radius:var(--r-md);display:grid;place-items:center;flex:none;
+}
+.svc h3{font-family:var(--font-sans);font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--primary)}
+.svc p{font-size:14.5px;color:var(--ink-muted);line-height:1.55}
+.svc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.svc-tag{
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-muted);border:1px solid var(--hairline-strong);border-radius:var(--r-full);padding:3px 9px;
+}
+.svc-link{
+  margin-top:auto;padding-top:14px;border-top:1px solid var(--hairline);
+  font-size:14px;font-weight:600;color:var(--primary);text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.svc-link:hover{text-decoration:underline}
+.svc-link span{transition:transform .18s}
+.svc-link:hover span{transform:translateX(3px)}
+.svc.is-green .svc-icon{background:var(--data-tint-green);color:var(--data-green)}
+.svc.is-teal .svc-icon{background:var(--data-tint-teal);color:var(--data-teal)}
+.svc.is-ochre .svc-icon{background:var(--data-tint-ochre);color:var(--data-ochre)}
+.svc.is-plum .svc-icon{background:var(--data-tint-plum);color:var(--data-plum)}
+.svc-4{grid-template-columns:repeat(4,1fr)}
+.svc-4 .svc{padding:24px}
+.svc-4 .svc h3{font-size:17px}
+.svc-4 .svc p{font-size:13.5px}
+
+/* ───────── work / projects ───────── */
+.work{background:var(--surface-card);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.proj{
+  display:block;text-decoration:none;color:inherit;background:var(--canvas);
+  border:1px solid var(--hairline);border-radius:var(--r-xl);overflow:hidden;
+  transition:transform .2s,border-color .2s;
+}
+.proj:hover{transform:translateY(-4px);border-color:var(--hairline-strong)}
+.proj-thumb{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.proj-thumb svg{width:100%;height:100%;display:block;transition:transform .35s}
+.proj:hover .proj-thumb svg{transform:scale(1.04)}
+.proj-body{padding:18px 20px 20px;border-top:1px solid var(--hairline)}
+.proj-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.proj-cat{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-subtle)}
+.proj-year{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;color:var(--ink-subtle)}
+.proj h3{font-family:var(--font-sans);font-size:16px;font-weight:700;letter-spacing:-.015em;color:var(--primary);margin-bottom:4px}
+.proj p{font-size:13px;color:var(--ink-muted)}
+.work-cta{
+  margin-top:36px;display:flex;justify-content:center;
+}
+
+/* ───────── testimonials ───────── */
+.tst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tst{
+  background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--r-lg);
+  padding:26px;display:flex;flex-direction:column;gap:16px;
+}
+.tst-quote{font-family:var(--font-serif);font-size:16.5px;line-height:1.55;color:var(--primary)}
+.tst-who{display:flex;align-items:center;gap:11px;margin-top:auto}
+.avatar{
+  width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-family:var(--font-sans);font-size:13px;font-weight:700;color:var(--primary);
+  background:var(--surface-strong);
+}
+.tst-name{font-size:13px;font-weight:600;color:var(--primary);line-height:1.3}
+.tst-role{font-size:11.5px;color:var(--ink-subtle);line-height:1.3}
+
+/* ───────── contact ───────── */
+.contact{background:var(--surface-dark);color:var(--on-primary);padding:88px 0}
+.contact-inner{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start}
+.contact h2{
+  font-family:var(--font-sans);font-weight:700;font-size:clamp(28px,3.4vw,40px);
+  letter-spacing:-.03em;line-height:1.08;margin-bottom:16px;color:var(--on-primary);
+}
+.contact h2 em{font-family:var(--font-serif);font-weight:500;font-style:normal}
+.contact p{font-family:var(--font-serif);font-size:17px;color:#b9b7ad;max-width:36ch;margin-bottom:26px}
+.contact-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.contact-list li{display:flex;gap:10px;align-items:center;font-size:14px;color:#cfcdc4}
+.contact-list b{font-weight:600;color:var(--on-primary)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8e8d85}
+.field input,.field select,.field textarea{
+  font-family:var(--font-sans);font-size:14.5px;color:var(--on-primary);
+  background:var(--control-dark);border:1px solid #3a3a37;border-radius:var(--r-sm);
+  padding:12px 14px;outline:none;width:100%;
+  transition:border-color .18s,background .18s;
+}
+.field input::placeholder,.field textarea::placeholder{color:#77766e}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#8e8d85;background:#2c2c29}
+.field textarea{resize:vertical;min-height:104px}
+.form-submit{grid-column:1/-1;margin-top:4px}
+.form-note{grid-column:1/-1;font-size:11.5px;color:#77766e}
+
+/* ───────── footer ───────── */
+.footer{background:var(--primary);color:var(--on-primary);padding:56px 0 32px}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px;margin-bottom:44px}
+.foot-brand .logo-word{color:var(--on-primary)}
+.foot-brand p{font-size:13px;color:#8e8d85;margin-top:12px;max-width:28ch;line-height:1.6}
+.foot-col h4{
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:#77766e;margin-bottom:14px;font-weight:400;
+}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.foot-col a{font-size:13.5px;color:#cfcdc4;text-decoration:none;transition:color .15s}
+.foot-col a:hover{color:var(--on-primary)}
+.foot-bottom{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding-top:24px;border-top:1px solid #2e2e2b;font-size:12px;color:#77766e;
+}
+.foot-social{display:flex;gap:8px}
+.foot-social a{
+  width:32px;height:32px;border-radius:var(--r-sm);background:#262624;
+  display:grid;place-items:center;color:#cfcdc4;text-decoration:none;transition:background .15s,color .15s;
+}
+.foot-social a:hover{background:#3a3a37;color:var(--on-primary)}
+
+@media (max-width:1000px){
+  .hero-inner{grid-template-columns:1fr;gap:44px}
+  .svc-grid,.svc-4,.work-grid,.tst-grid{grid-template-columns:repeat(2,1fr)}
+  .contact-inner{grid-template-columns:1fr;gap:40px}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:28px}
+}
+@media (max-width:680px){
+  .container,.nav-inner{padding-left:20px;padding-right:20px}
+  .hero{padding:52px 0 68px}
+  .sec{padding:64px 0}
+  .svc-grid,.svc-4,.work-grid,.tst-grid,.form{grid-template-columns:1fr}
+  .nav-cta{display:none}
+  .hero-stats{gap:22px}
+  .foot-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#top">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="1" y="10" width="3.5" height="7" rx="1" fill="#faf9f5"/>
+          <rect x="7.25" y="6" width="3.5" height="11" rx="1" fill="#7fae95"/>
+          <rect x="13.5" y="2" width="3.5" height="15" rx="1" fill="#2f6b4f"/>
+        </svg>
+      </span>
+      <span>
+        <span class="logo-word">DataViz</span>
+        <span class="logo-tag">Excel · Canva</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="nav-link active" href="#services">Skills</a>
+      <a class="nav-link" href="#work">Work</a>
+      <a class="nav-link" href="#testimonials">Reviews</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Available for projects · Dec 2025</span>
+      <h1 class="hero-h">Turning data into <em>stories.</em></h1>
+      <p class="hero-sub">Excel dashboards, Canva templates, and data analysis that turn numbers into decisions.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#work">View student projects <span class="arw">→</span></a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-n">6+</div><div class="stat-l">Academic projects built</div></div>
+        <div><div class="stat-n">2+</div><div class="stat-l">Years with data</div></div>
+        <div><div class="stat-n">Excel Certified</div><div class="stat-l">Coursera</div></div>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock-head">
+        <div>
+          <div class="mock-label">Budget Tracker</div>
+          <div class="mock-kpi" style="margin-top:6px"><b>₹24.1L</b><span>on track</span></div>
+        </div>
+        <div class="chips"><span class="chip">On Track</span></div>
+      </div>
+      <div class="mock-chart">
+        <div class="bar" style="height:34%;animation-delay:.05s"></div>
+        <div class="bar" style="height:52%;animation-delay:.10s"></div>
+        <div class="bar" style="height:44%;animation-delay:.15s"></div>
+        <div class="bar is-mid" style="height:68%;animation-delay:.20s"></div>
+        <div class="bar" style="height:58%;animation-delay:.25s"></div>
+        <div class="bar is-mid" style="height:82%;animation-delay:.30s"></div>
+        <div class="bar is-on" style="height:100%;animation-delay:.35s"></div>
+      </div>
+      <div class="mock-foot">
+        <span class="mock-label">Dec 2024 - Present</span>
+        <div class="chips"><span class="chip">Excel</span><span class="chip">Canva</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOL STRIP -->
+<div class="strip">
+  <div class="strip-inner">
+    <span class="strip-label">Tools I use daily</span>
+    <span class="tool">Excel</span>
+    <span class="tool">PivotTables</span>
+    <span class="tool">Power Query</span>
+    <span class="tool">Canva</span>
+    <span class="tool">Power BI</span>
+    <span class="tool">Google Sheets</span>
+    <span class="tool">Figma</span>
+    <span class="tool">VBA</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="sec" id="services">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">What I build</span>
+        <h2 class="sec-h">Four skills, crafted <em>carefully.</em></h2>
+      </div>
+      <a class="btn btn-ghost" href="#work">See my projects <span class="arw">→</span></a>
+    </div>
+
+    <div class="svc-grid svc-4">
+      <div class="svc is-green">
+        <span class="svc-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="2.5" y="3" width="17" height="16" rx="2"/>
+            <path d="M2.5 8h17M8.5 8v11M14 8v11M2.5 13.5h17"/>
+          </svg>
+        </span>
+        <h3>Excel dashboards</h3>
+        <p>PivotTables, charts, and alerts that make data easy to understand at a glance.</p>
+        <div class="svc-tags"><span class="svc-tag">PivotTables</span><span class="svc-tag">Formulas</span><span class="svc-tag">Dashboards</span></div>
+        <a class="svc-link" href="#work">View project <span>→</span></a>
+      </div>
+
+      <div class="svc is-teal">
+        <span class="svc-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M13.5 4.5l4 4M16.8 1.2l4 4-4.4 4.4-4-4z"/>
+            <path d="M12 6l-8 8v4h4l8-8"/>
+          </svg>
+        </span>
+        <h3>Canva templates</h3>
+        <p>Social media and presentation templates that keep your brand looking sharp.</p>
+        <div class="svc-tags"><span class="svc-tag">Templates</span><span class="svc-tag">Brand kits</span></div>
+        <a class="svc-link" href="#work">View templates <span>→</span></a>
+      </div>
+
+      <div class="svc is-ochre">
+        <span class="svc-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 17.5l5-6 3.5 3.5 5-7 3.5 4"/>
+            <path d="M2.5 19.5h17"/>
+          </svg>
+        </span>
+        <h3>Automated workflow <span style="font-size:11px;font-weight:400;color:var(--ink-subtle);font-family:var(--font-sans)">Basics</span></h3>
+        <p>Excel macros & formulas that save time on repetitive tasks. Learning VBA basics.</p>
+        <div class="svc-tags"><span class="svc-tag">VBA (learning)</span><span class="svc-tag">Formulas</span></div>
+        <a class="svc-link" href="#work">View project <span>→</span></a>
+      </div>
+
+      <div class="svc is-plum">
+        <span class="svc-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L3.8 7.8l5-.7z"/>
+          </svg>
+        </span>
+        <h3>Marketing reports</h3>
+        <p>Social media analytics and campaign performance tracking that shows what works.</p>
+        <div class="svc-tags"><span class="svc-tag">Analytics</span><span class="svc-tag">Social</span></div>
+        <a class="svc-link" href="#work">View report <span>→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section class="sec work" id="work">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">Student Projects · 2023–2026</span>
+        <h2 class="sec-h">Building real dashboards, one assignment at a time.</h2>
+      </div>
+      <a class="btn btn-ghost" href="#contact">Talk about collaboration <span class="arw">→</span></a>
+    </div>
+
+    <div class="work-grid">
+
+      <!-- 1 Event Budget Tracker (with sample file) -->
+      <a class="proj" href="Sarah_&_Mike's_Wedding_budget_2026-12-23.json" target="_blank">
+        <div class="proj-thumb" style="background:var(--data-tint-green)">
+          <svg viewBox="0 0 200 150" preserveAspectRatio="none">
+            <!-- Excel-like grid with data -->
+            <g stroke="#2f6b4f" stroke-opacity=".08" stroke-width="1"><path d="M0 30h200M0 60h200M0 90h200M0 120h200"/></g>
+            <g fill="#2f6b4f">
+              <!-- Bar chart bars -->
+              <rect x="25" y="85" width="12" height="35" rx="2"/>
+              <rect x="55" y="80" width="12" height="40" rx="2"/>
+              <rect x="85" y="75" width="12" height="45" rx="2"/>
+              <rect x="115" y="70" width="12" height="50" rx="2"/>
+              <rect x="145" y="65" width="12" height="55" rx="2"/>
+            </g>
+            <!-- Column headers -->
+            <g font-family="JetBrains Mono, monospace" font-size="10" fill="#5e5d59">
+              <text x="10" y="20">A</text>
+              <text x="40" y="20">B</text>
+              <text x="70" y="20">C</text>
+              <text x="100" y="20">D</text>
+              <text x="130" y="20">E</text>
+              <text x="160" y="20">F</text>
+            </g>
+            <!-- Row numbers -->
+            <g font-family="JetBrains Mono, monospace" font-size="10" fill="#5e5d59">
+              <text x="5" y="45">1</text>
+              <text x="5" y="75">2</text>
+              <text x="5" y="105">3</text>
+            </g>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-meta"><span class="proj-cat">Excel · Budget Tracker</span><span class="proj-year">2025</span></div>
+          <h3>Event Budget Tracker</h3>
+          <p>PivotTable dashboard for monitoring college event expenses across 6 categories. Color-coded variance alerts. <strong>Click to view sample JSON →</strong></p>
+        </div>
+      </a>
+
+      <!-- 2 Canva Social Media Templates -->
+      <a class="proj" href="#contact">
+        <div class="proj-thumb" style="background:var(--data-tint-teal)">
+          <svg viewBox="0 0 200 150">
+            <!-- Instagram square + story -->
+            <rect x="15" y="15" width="50" height="50" rx="3" fill="#e8e6dc" stroke="#dedcd1"/>
+            <rect x="75" y="15" width="75" height="135" rx="4" fill="#f5f4ed" stroke="#dedcd1"/>
+            <!-- Text placeholders -->
+            <g font-family="Georgia, serif" font-size="11" fill="#141413">
+              <text x="80" y="35">POST</text>
+              <text x="80" y="55">POST</text>
+              <text x="80" y="75">POST</text>
+              <text x="30" y="40">IG</text>
+              <text x="30" y="60">Story</text>
+              <text x="30" y="80">Story</text>
+            </g>
+            <!-- Canva elements -->
+            <circle cx="145" cy="50" r="8" fill="#2f6b4f"/>
+            <rect x="125" y="70" width="20" height="20" rx="2" fill="#a97c2a"/>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-meta"><span class="proj-cat">Canva · Templates</span><span class="proj-year">2024</span></div>
+          <h3>College Event Social Kit</h3>
+          <p>12 reusable templates for Instagram posts and stories. Consistent color palette and typography grid.</p>
+        </div>
+      </a>
+
+      <!-- 3 Excel Automation Basics -->
+      <a class="proj" href="#contact">
+        <div class="proj-thumb" style="background:var(--data-tint-ochre)">
+          <svg viewBox="0 0 200 150" preserveAspectRatio="none">
+            <!-- Excel grid with macro buttons -->
+            <g stroke="#a97c2a" stroke-opacity=".08" stroke-width="1"><path d="M0 30h200M0 60h200M0 90h200M0 120h200"/></g>
+            <!-- Macro button style elements -->
+            <g fill="#6f4f14">
+              <rect x="30" y="45" width="50" height="18" rx="3"/>
+              <rect x="100" y="45" width="50" height="18" rx="3"/>
+            </g>
+            <!-- Data bars -->
+            <g fill="#a97c2a">
+              <rect x="40" y="90" width="14" height="25" rx="2"/>
+              <rect x="80" y="80" width="14" height="35" rx="2"/>
+              <rect x="120" y="75" width="14" height="40" rx="2"/>
+            </g>
+            <g font-family="JetBrains Mono, monospace" font-size="9" fill="#5e5d59">
+              <text x="50" y="120">Auto</text>
+              <text x="110" y="120">Format</text>
+            </g>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-meta"><span class="proj-cat">Excel · Automation</span><span class="proj-year">2024</span></div>
+          <h3>Auto-Format Budget Sheet</h3>
+          <p>Built a macro to auto-format event budget entries - applies colors, borders, and totals with one click.</p>
+        </div>
+      </a>
+
+      <!-- 4 Social Media Analytics -->
+      <a class="proj" href="#contact">
+        <div class="proj-thumb" style="background:var(--data-tint-plum)">
+          <svg viewBox="0 0 200 150" preserveAspectRatio="none">
+            <!-- Line chart for social metrics -->
+            <path d="M20 100 L50 85 L80 95 L110 75 L140 80 L170 65" fill="none" stroke="#6c4a6b" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M20 120 L50 115 L80 118 L110 110 L140 112 L170 108" fill="none" stroke="#6c4a6b" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 3"/>
+            <!-- Data points -->
+            <circle cx="35" cy="90" r="3" fill="#6c4a6b"/>
+            <circle cx="75" cy="85" r="3" fill="#6c4a6b"/>
+            <circle cx="125" cy="77" r="3" fill="#6c4a6b"/>
+            <!-- Grid lines -->
+            <g stroke="#6c4a6b" stroke-opacity=".08" stroke-width="1"><path d="M20 50h160M20 90h160M20 130h160"/></path></g>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-meta"><span class="proj-cat">Excel · Analytics</span><span class="proj-year">2023</span></div>
+          <h3>Instagram Engagement Report</h3>
+          <p>Tracked 3 months of posts and stories for college cultural fest. Identified top-performing content themes.</p>
+        </div>
+      </a>
+
+      <!-- 5 Canva Brand Colors Palette -->
+      <a class="proj" href="#contact">
+        <div class="proj-thumb" style="background:var(--data-tint-green)">
+          <svg viewBox="0 0 200 150">
+            <g transform="translate(20,25)">
+              <!-- Color palette swatches -->
+              <rect width="40" height="40" rx="4" fill="#141413"/>
+              <rect x="50" width="40" height="40" rx="4" fill="#5e5d59"/>
+              <rect x="100" width="40" height="40" rx="4" fill="#a97c2a"/>
+              <rect x="150" width="40" height="40" rx="4" fill="#2f6b4f"/>
+              <!-- Color labels -->
+              <g font-family="JetBrains Mono, monospace" font-size="9" fill="#faf9f5">
+                <text x="60" y="85">Primary</text>
+                <text x="20" y="20">Brand</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-meta"><span class="proj-cat">Canva · Brand Kit</span><span class="proj-year">2024</span></div>
+          <h3>Design System Basics</h3>
+          <p>Created cohesive color palette and typography scale for college event branding. 8 templates built.</p>
+        </div>
+      </a>
+
+      <!-- 6 Event Planning Dashboard -->
+      <a class="proj" href="#contact">
+        <div class="proj-thumb" style="background:var(--data-tint-teal)">
+          <svg viewBox="0 0 200 150" preserveAspectRatio="none">
+            <!-- Gantt-style timeline -->
+            <g stroke="#31707f" stroke-opacity=".08" stroke-width="1">
+              <path d="M0 40h200M0 80h200M0 120h200"/>
+              <path d="M0 60v100M40 60v100M80 60v100M120 60v100M160 60v100"/>
+            </g>
+            <!-- Timeline bars -->
+            <g fill="#31707f">
+              <rect x="30" y="15" width="40" height="10" rx="2"/>
+              <rect x="90" y="20" width="50" height="10" rx="2"/>
+              <rect x="150" y="25" width="45" height="10" rx="2"/>
+            </g>
+            <!-- Task labels -->
+            <g font-family="JetBrains Mono, monospace" font-size="9" fill="#5e5d59">
+              <text x="10" y="32">Setup</text>
+              <text x="10" y="72">Promotion</text>
+              <text x="10" y="112">Event</text>
+            </g>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-meta"><span class="proj-cat">Excel · Project Mgmt</span><span class="proj-year">2024</span></div>
+          <h3>Culture Fest 2024 Tracker</h3>
+          <p>Managed timeline, budget, and team assignments for 3-day college event with 2000+ attendees.</p>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="sec" id="testimonials">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">Feedback</span>
+        <h2 class="sec-h">Data that speaks for itself.</h2>
+      </div>
+    </div>
+    <div class="tst-grid">
+      <div class="tst">
+        <p class="tst-quote">"Excellent analysis of our campaign data. The insights helped us pivot our strategy mid-semester."</p>
+        <div class="tst-who">
+          <span class="avatar">RS</span>
+          <div><div class="tst-name">Ravi Shinde</div><div class="tst-role">Cultural Fest Coordinator</div></div>
+        </div>
+      </div>
+      <div class="tst">
+        <p class="tst-quote">"The budget dashboard made tracking event expenses so much easier. Saved us from overspending."</p>
+        <div class="tst-who">
+          <span class="avatar">PM</span>
+          <div><div class="tst-name">Priya Mehta</div><div class="tst-role">Finance Club Lead</div></div>
+        </div>
+      </div>
+      <div class="tst">
+        <p class="tst-quote">"These Canva templates are templates for a reason - so consistent and easy to use."</p>
+        <div class="tst-who">
+          <span class="avatar">AK</span>
+          <div><div class="tst-name">Arjun Kulkarni</div><div class="tst-role">Marketing Team Lead</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="logo-word">DataViz</span>
+        <p>Excel dashboards, Canva templates, and data analysis for students and teams. Remote, worldwide.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Excel dashboards</a></li>
+          <li><a href="#services">Canva templates</a></li>
+          <li><a href="#services">Automated workflow (Basics)</a></li>
+          <li><a href="#services">Marketing reports</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Projects</h4>
+        <ul>
+          <li><a href="#work">Student projects</a></li>
+          <li><a href="#testimonials">Feedback</a></li>
+          <li><a href="#contact">Collaborate</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="https://linkedin.com/in/janhavi-ghundare-113484360">LinkedIn</a></li>
+          <li><a href="mailto:janhavighundare147@gmail.com">Gmail</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 DataViz Studio. Built on a grid, obviously.</span>
+      <div class="foot-social">
+        <a href="#" aria-label="LinkedIn">in</a>
+        <a href="#" aria-label="Dribbble">Dr</a>
+        <a href="#" aria-label="Email">@</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

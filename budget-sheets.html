@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Sheet Samples — Event Budget Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #4f46e5;
+      --color-primary-hover: #4338ca;
+      --color-primary-soft: #eef2ff;
+      --color-primary-text: #ffffff;
+
+      --color-success: #10b981;
+      --color-success-soft: #ecfdf5;
+      --color-warning: #f59e0b;
+      --color-warning-soft: #fffbeb;
+      --color-error: #ef4444;
+      --color-error-soft: #fef2f2;
+
+      --color-ink: #0f172a;
+      --color-ink-secondary: #334155;
+      --color-ink-muted: #64748b;
+      --color-ink-subtle: #94a3b8;
+
+      --color-canvas: #ffffff;
+      --color-canvas-soft: #f8fafc;
+      --color-canvas-elevated: #ffffff;
+
+      --color-hairline: #e2e8f0;
+      --color-hairline-strong: #cbd5e1;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, monospace;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; color: var(--color-ink); background: var(--color-canvas-soft); min-height: 100vh; padding: var(--space-8) var(--space-6); }
+
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    .header { margin-bottom: var(--space-8); }
+    .header h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-ink); margin-bottom: var(--space-2); }
+    .header p { color: var(--color-ink-muted); font-size: 16px; }
+
+    .sheet-selector { display: flex; gap: var(--space-3); margin-bottom: var(--space-8); flex-wrap: wrap; }
+    .sheet-tab { padding: var(--space-2) var(--space-5); background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--radius-pill); font-size: 14px; font-weight: 500; color: var(--color-ink-secondary); cursor: pointer; transition: all 150ms ease; }
+    .sheet-tab:hover { border-color: var(--color-hairline-strong); color: var(--color-ink); }
+    .sheet-tab.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
+
+    .sheet-panel { display: none; }
+    .sheet-panel.active { display: block; animation: fadeIn 200ms ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: var(--space-6); }
+
+    .card-header { padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-hairline); background: var(--color-canvas-soft); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+    .card-title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    .card-actions { display: flex; gap: var(--space-2); }
+
+    .btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); font-family: var(--font-sans); font-size: 13px; font-weight: 500; border: none; border-radius: var(--radius-pill); cursor: pointer; transition: all 150ms ease; text-decoration: none; }
+    .btn-primary { background: var(--color-primary); color: var(--color-primary-text); }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary { background: var(--color-canvas); color: var(--color-ink); border: 1px solid var(--color-hairline); }
+    .btn-secondary:hover { background: var(--color-canvas-soft); border-color: var(--color-hairline-strong); }
+    .btn-ghost { background: transparent; color: var(--color-ink-muted); }
+    .btn-ghost:hover { background: var(--color-canvas-soft); color: var(--color-ink); }
+
+    /* Print-friendly Budget Sheet */
+    .budget-sheet { padding: var(--space-8); }
+    .sheet-header { text-align: center; margin-bottom: var(--space-8); padding-bottom: var(--space-6); border-bottom: 2px solid var(--color-ink); }
+    .sheet-header h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: var(--space-2); }
+    .sheet-header .event-meta { display: flex; justify-content: center; gap: var(--space-6); flex-wrap: wrap; font-size: 14px; color: var(--color-ink-secondary); }
+    .sheet-header .event-meta span { display: flex; align-items: center; gap: var(--space-2); }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-8); }
+    .summary-box { background: var(--color-canvas-soft); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); padding: var(--space-4); text-align: center; }
+    .summary-box.primary { border-color: var(--color-primary); background: var(--color-primary-soft); }
+    .summary-box.spent { border-color: var(--color-error); background: var(--color-error-soft); }
+    .summary-box.remaining { border-color: var(--color-success); background: var(--color-success-soft); }
+    .summary-box.vendors { border-color: var(--color-warning); background: var(--color-warning-soft); }
+    .summary-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-muted); margin-bottom: var(--space-1); }
+    .summary-value { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--color-ink); }
+    .summary-value.negative { color: var(--color-error); }
+    .summary-value.positive { color: var(--color-success); }
+    .summary-value.warning { color: var(--color-warning); }
+
+    .sheet-section { margin-bottom: var(--space-8); }
+    .section-title { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-muted); margin-bottom: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-hairline); }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table thead { background: var(--color-canvas-soft); }
+    .data-table th { text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-muted); border-bottom: 2px solid var(--color-hairline); }
+    .data-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-hairline); vertical-align: top; }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: var(--color-canvas-soft); }
+    .data-table .text-right { text-align: right; }
+    .data-table .text-center { text-align: center; }
+    .data-table .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .data-table .category-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 500; text-transform: capitalize; }
+    .data-table .status-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 500; }
+
+    .category-venue { background: #ede9fe; color: #5b21b6; }
+    .category-catering { background: #fef3c7; color: #92400e; }
+    .category-decor { background: #fce7f3; color: #9d174d; }
+    .category-entertainment { background: #dbeafe; color: #1e40af; }
+    .category-photography { background: #fef08a; color: #854d0e; }
+    .category-transport { background: #e0e7ff; color: #3730a3; }
+    .category-attire { background: #fecaca; color: #991b1b; }
+    .category-stationery { background: #dcfce7; color: #166534; }
+    .category-gifts { background: #fae8ff; color: #86198f; }
+    .category-other { background: #f1f5f9; color: #475569; }
+
+    .status-paid { background: var(--color-success-soft); color: var(--color-success); }
+    .status-pending { background: var(--color-warning-soft); color: var(--color-warning); }
+    .status-overdue { background: var(--color-error-soft); color: var(--color-error); }
+
+    .totals-row { background: var(--color-canvas-soft) !important; font-weight: 600; }
+    .totals-row td { border-top: 2px solid var(--color-hairline); }
+
+    .vendor-table .vendor-name { font-weight: 600; }
+    .vendor-table .vendor-contact { font-size: 12px; color: var(--color-ink-muted); margin-top: 2px; }
+    .vendor-table .vendor-expenses { font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-secondary); }
+
+    .category-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); }
+    .category-item { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); background: var(--color-canvas-soft); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); }
+    .category-item .cat-name { display: flex; align-items: center; gap: var(--space-2); font-weight: 500; }
+    .category-item .cat-amount { font-family: var(--font-mono); font-weight: 600; color: var(--color-error); }
+    .category-item .cat-count { font-size: 12px; color: var(--color-ink-muted); }
+
+    .footer-note { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-hairline); font-size: 12px; color: var(--color-ink-muted); text-align: center; }
+
+    /* CSV Preview */
+    .csv-preview { padding: var(--space-6); font-family: var(--font-mono); font-size: 12px; line-height: 1.6; background: #1e1e1e; color: #d4d4d4; border-radius: var(--radius-md); overflow-x: auto; white-space: pre; tab-size: 4; }
+    .csv-preview .comment { color: #6a9955; }
+    .csv-preview .header { color: #9cdcfe; font-weight: 600; }
+    .csv-preview .number { color: #b5cea8; }
+    .csv-preview .string { color: #ce9178; }
+
+    /* Category Breakdown */
+    .breakdown-table { width: 100%; border-collapse: collapse; }
+    .breakdown-table th, .breakdown-table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-hairline); text-align: left; font-size: 13px; }
+    .breakdown-table th { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-muted); }
+    .breakdown-table .sub-item { padding-left: var(--space-8); font-weight: 400; color: var(--color-ink-secondary); }
+    .breakdown-table .sub-item td { border-bottom: 1px solid transparent; }
+    .breakdown-table .category-total { font-weight: 600; background: var(--color-canvas-soft); }
+    .breakdown-table .grand-total { font-weight: 700; background: var(--color-ink); color: var(--color-canvas); }
+    .breakdown-table .grand-total td { border-top: 2px solid var(--color-hairline); }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .header, .sheet-selector, .card-header, .footer-note .btn { display: none !important; }
+      .sheet-panel { display: block !important; }
+      .card { border: none; box-shadow: none; margin: 0; page-break-inside: avoid; }
+      .budget-sheet { padding: 0; }
+      .summary-grid { grid-template-columns: repeat(4, 1fr) !important; }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: var(--space-4); font-size: 13px; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .data-table { font-size: 12px; }
+      .data-table th, .data-table td { padding: var(--space-2) var(--space-3); }
+      .category-summary { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 1024px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Budget Sheet Samples</h1>
+      <p>Auto-formatted budget sheets generated from your event data — ready for print, PDF, or spreadsheet import</p>
+    </header>
+
+    <nav class="sheet-selector" role="tablist" aria-label="Budget sheet formats">
+      <button class="sheet-tab active" role="tab" aria-selected="true" data-sheet="print">Print / PDF Layout</button>
+      <button class="sheet-tab" role="tab" aria-selected="false" data-sheet="category">Category Breakdown</button>
+      <button class="sheet-tab" role="tab" aria-selected="false" data-sheet="vendor">Vendor Payment Schedule</button>
+      <button class="sheet-tab" role="tab" aria-selected="false" data-sheet="csv">CSV Export Preview</button>
+      <button class="sheet-tab" role="tab" aria-selected="false" data-sheet="timeline">Payment Timeline</button>
+    </nav>
+
+    <!-- PRINT / PDF LAYOUT -->
+    <section class="sheet-panel active" role="tabpanel" id="sheet-print" aria-labelledby="print-title">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="print-title">Event Budget Sheet — Print Layout</h2>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="window.print()">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print / Save as PDF
+            </button>
+            <button class="btn btn-secondary" onclick="downloadSheet('print')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download HTML
+            </button>
+          </div>
+        </div>
+        <div class="budget-sheet" id="printSheet">
+          <header class="sheet-header">
+            <h2>Sarah & Mike's Wedding — Budget Sheet</h2>
+            <div class="event-meta">
+              <span>📅 June 15, 2025</span>
+              <span>📍 Grand Ballroom Events</span>
+              <span>💰 Budget: $25,000.00</span>
+              <span>👥 8 Vendors</span>
+            </div>
+          </header>
+
+          <div class="summary-grid">
+            <div class="summary-box primary">
+              <div class="summary-label">Total Budget</div>
+              <div class="summary-value">$25,000.00</div>
+            </div>
+            <div class="summary-box spent">
+              <div class="summary-label">Total Committed</div>
+              <div class="summary-value negative">$17,500.00</div>
+            </div>
+            <div class="summary-box remaining">
+              <div class="summary-label">Remaining</div>
+              <div class="summary-value positive">$7,500.00</div>
+            </div>
+            <div class="summary-box vendors">
+              <div class="summary-label">Paid to Date</div>
+              <div class="summary-value warning">$9,600.00</div>
+            </div>
+          </div>
+
+          <section class="sheet-section">
+            <h3 class="section-title">Category Breakdown</h3>
+            <div class="category-summary">
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-venue">Venue</span></span><span class="cat-amount mono">$5,000.00</span></div>
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-catering">Catering</span></span><span class="cat-amount mono">$3,850.00</span></div>
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-decor">Decor & Flowers</span></span><span class="cat-amount mono">$1,800.00</span></div>
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-photography">Photography</span></span><span class="cat-amount mono">$2,500.00</span></div>
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-entertainment">Entertainment</span></span><span class="cat-amount mono">$1,200.00</span></div>
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-attire">Attire</span></span><span class="cat-amount mono">$2,100.00</span></div>
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-transport">Transportation</span></span><span class="cat-amount mono">$800.00</span></div>
+              <div class="category-item"><span class="cat-name"><span class="category-badge category-other">Other</span></span><span class="cat-amount mono">$250.00</span></div>
+            </div>
+          </section>
+
+          <section class="sheet-section">
+            <h3 class="section-title">Expense Detail</h3>
+            <table class="data-table" role="table">
+              <thead>
+                <tr>
+                  <th scope="col">Expense</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Vendor</th>
+                  <th scope="col" class="text-right">Amount</th>
+                  <th scope="col" class="text-center">Status</th>
+                  <th scope="col">Due Date</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Venue Deposit</td><td><span class="category-badge category-venue">Venue</span></td><td>Grand Ballroom Events</td><td class="text-right mono">$5,000.00</td><td class="text-center"><span class="status-badge status-paid">Paid</span></td><td>Jan 15, 2025</td><td>50% deposit for Grand Ballroom</td></tr>
+                <tr><td>Catering — Main Course</td><td><span class="category-badge category-catering">Catering</span></td><td>Savory Delights Catering</td><td class="text-right mono">$3,200.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 1, 2025</td><td>150 guests, plated dinner</td></tr>
+                <tr><td>Wedding Cake</td><td><span class="category-badge category-catering">Catering</span></td><td>Sweet Crumb Bakery</td><td class="text-right mono">$650.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 25, 2025</td><td>3-tier, vanilla & chocolate</td></tr>
+                <tr><td>Floral Arrangements</td><td><span class="category-badge category-decor">Decor & Flowers</span></td><td>Bloom & Petal Florals</td><td class="text-right mono">$1,800.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 15, 2025</td><td>Ceremony arch, centerpieces, bouquets</td></tr>
+                <tr><td>Photography Package</td><td><span class="category-badge category-photography">Photography</span></td><td>Lens & Light Photography</td><td class="text-right mono">$2,500.00</td><td class="text-center"><span class="status-badge status-paid">Paid</span></td><td>Feb 1, 2025</td><td>8 hours coverage + engagement session</td></tr>
+                <tr><td>DJ & Sound System</td><td><span class="category-badge category-entertainment">Entertainment</span></td><td>Rhythm Masters DJ</td><td class="text-right mono">$1,200.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 20, 2025</td><td>5 hours + ceremony mic</td></tr>
+                <tr><td>Bridal Attire</td><td><span class="category-badge category-attire">Attire</span></td><td>—</td><td class="text-right mono">$2,100.00</td><td class="text-center"><span class="status-badge status-paid">Paid</span></td><td>Mar 1, 2025</td><td>Dress + alterations</td></tr>
+                <tr><td>Transportation</td><td><span class="category-badge category-transport">Transportation</span></td><td>Elite Limo Service</td><td class="text-right mono">$800.00</td><td class="text-center"><span class="status-badge status-overdue">Overdue</span></td><td>Apr 1, 2025</td><td>Limo for wedding party</td></tr>
+                <tr><td>Test Expense 2</td><td><span class="category-badge category-catering">Catering</span></td><td>—</td><td class="text-right mono">$250.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>—</td><td>—</td></tr>
+                <tr class="totals-row"><td colspan="3">TOTAL COMMITTED</td><td class="text-right mono">$17,500.00</td><td colspan="3"></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="sheet-section">
+            <h3 class="section-title">Payment Status Summary</h3>
+            <table class="data-table" style="max-width: 600px;">
+              <thead>
+                <tr><th scope="col">Status</th><th scope="col" class="text-right">Count</th><th scope="col" class="text-right">Amount</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="status-badge status-paid">Paid</span></td><td class="text-right">3</td><td class="text-right mono">$9,600.00</td></tr>
+                <tr><td><span class="status-badge status-pending">Pending</span></td><td class="text-right">5</td><td class="text-right mono">$7,100.00</td></tr>
+                <tr><td><span class="status-badge status-overdue">Overdue</span></td><td class="text-right">1</td><td class="text-right mono">$800.00</td></tr>
+                <tr class="totals-row"><td>Total</td><td class="text-right">9</td><td class="text-right mono">$17,500.00</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <p class="footer-note">Generated on December 23, 2026 • Event Budget Tracker • <a href="#" onclick="window.print()" style="color: var(--color-primary);">Print this sheet</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORY BREAKDOWN -->
+    <section class="sheet-panel" role="tabpanel" id="sheet-category" aria-labelledby="category-title">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="category-title">Category Breakdown — Detailed</h2>
+          <div class="card-actions">
+            <button class="btn btn-secondary" onclick="downloadSheet('category')">Download HTML</button>
+            <button class="btn btn-primary" onclick="window.print()">Print / PDF</button>
+          </div>
+        </div>
+        <div class="budget-sheet" style="padding: var(--space-8);">
+          <header class="sheet-header">
+            <h2>Category Breakdown — Sarah & Mike's Wedding</h2>
+            <div class="event-meta"><span>📅 June 15, 2025</span><span>💰 Budget: $25,000.00</span></div>
+          </header>
+
+          <table class="breakdown-table" role="table">
+            <thead>
+              <tr><th scope="col" style="width: 40%;">Category / Item</th><th scope="col" style="width: 20%;">Vendor</th><th scope="col" class="text-right" style="width: 20%;">Amount</th><th scope="col" class="text-center" style="width: 10%;">Status</th><th scope="col">Due Date</th></tr>
+            </thead>
+            <tbody>
+              <tr class="category-total"><td><strong>Venue</strong></td><td></td><td class="text-right mono"><strong>$5,000.00</strong></td><td class="text-center"></td><td></td></tr>
+              <tr class="sub-item"><td>Venue Deposit</td><td>Grand Ballroom Events</td><td class="text-right mono">$5,000.00</td><td class="text-center"><span class="status-badge status-paid">Paid</span></td><td>Jan 15, 2025</td></tr>
+
+              <tr class="category-total"><td><strong>Catering</strong></td><td></td><td class="text-right mono"><strong>$3,850.00</strong></td><td class="text-center"></td><td></td></tr>
+              <tr class="sub-item"><td>Catering — Main Course</td><td>Savory Delights Catering</td><td class="text-right mono">$3,200.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 1, 2025</td></tr>
+              <tr class="sub-item"><td>Wedding Cake</td><td>Sweet Crumb Bakery</td><td class="text-right mono">$650.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 25, 2025</td></tr>
+              <tr class="sub-item"><td>Test Expense 2</td><td>—</td><td class="text-right mono">$250.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>—</td></tr>
+
+              <tr class="category-total"><td><strong>Decor & Flowers</strong></td><td></td><td class="text-right mono"><strong>$1,800.00</strong></td><td class="text-center"></td><td></td></tr>
+              <tr class="sub-item"><td>Floral Arrangements</td><td>Bloom & Petal Florals</td><td class="text-right mono">$1,800.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 15, 2025</td></tr>
+
+              <tr class="category-total"><td><strong>Photography</strong></td><td></td><td class="text-right mono"><strong>$2,500.00</strong></td><td class="text-center"></td><td></td></tr>
+              <tr class="sub-item"><td>Photography Package</td><td>Lens & Light Photography</td><td class="text-right mono">$2,500.00</td><td class="text-center"><span class="status-badge status-paid">Paid</span></td><td>Feb 1, 2025</td></tr>
+
+              <tr class="category-total"><td><strong>Entertainment</strong></td><td></td><td class="text-right mono"><strong>$1,200.00</strong></td><td class="text-center"></td><td></td></tr>
+              <tr class="sub-item"><td>DJ & Sound System</td><td>Rhythm Masters DJ</td><td class="text-right mono">$1,200.00</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td><td>May 20, 2025</td></tr>
+
+              <tr class="category-total"><td><strong>Attire</strong></td><td></td><td class="text-right mono"><strong>$2,100.00</strong></td><td class="text-center"></td><td></td></tr>
+              <tr class="sub-item"><td>Bridal Attire</td><td>—</td><td class="text-right mono">$2,100.00</td><td class="text-center"><span class="status-badge status-paid">Paid</span></td><td>Mar 1, 2025</td></tr>
+
+              <tr class="category-total"><td><strong>Transportation</strong></td><td></td><td class="text-right mono"><strong>$800.00</strong></td><td class="text-center"></td><td></td></tr>
+              <tr class="sub-item"><td>Transportation</td><td>Elite Limo Service</td><td class="text-right mono">$800.00</td><td class="text-center"><span class="status-badge status-overdue">Overdue</span></td><td>Apr 1, 2025</td></tr>
+
+              <tr class="grand-total"><td>GRAND TOTAL</td><td></td><td class="text-right mono">$17,500.00</td><td class="text-center"></td><td></td></tr>
+            </tbody>
+          </table>
+
+          <div style="margin-top: var(--space-8); display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-4);">
+            <div class="summary-box primary"><div class="summary-label">Budget</div><div class="summary-value mono">$25,000.00</div></div>
+            <div class="summary-box spent"><div class="summary-label">Committed</div><div class="summary-value negative mono">$17,500.00</div></div>
+            <div class="summary-box remaining"><div class="summary-label">Available</div><div class="summary-value positive mono">$7,500.00</div></div>
+            <div class="summary-box vendors"><div class="summary-label">Utilization</div><div class="summary-value warning mono">70.0%</div></div>
+          </div>
+
+          <p class="footer-note">Category breakdown with subtotals — ideal for vendor negotiations and budget reviews</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENDOR PAYMENT SCHEDULE -->
+    <section class="sheet-panel" role="tabpanel" id="sheet-vendor" aria-labelledby="vendor-title">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="vendor-title">Vendor Payment Schedule</h2>
+          <div class="card-actions">
+            <button class="btn btn-secondary" onclick="downloadSheet('vendor')">Download HTML</button>
+            <button class="btn btn-primary" onclick="window.print()">Print / PDF</button>
+          </div>
+        </div>
+        <div class="budget-sheet" style="padding: var(--space-8);">
+          <header class="sheet-header">
+            <h2>Vendor Payment Schedule — Sarah & Mike's Wedding</h2>
+            <div class="event-meta"><span>📅 June 15, 2025</span><span>👥 8 Vendors</span></div>
+          </header>
+
+          <table class="data-table vendor-table" role="table">
+            <thead>
+              <tr>
+                <th scope="col">Vendor</th>
+                <th scope="col">Category</th>
+                <th scope="col">Contact</th>
+                <th scope="col" class="text-right">Total Committed</th>
+                <th scope="col" class="text-right">Paid</th>
+                <th scope="col" class="text-right">Outstanding</th>
+                <th scope="col" class="text-center">Next Due</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="vendor-name">Grand Ballroom Events</td><td><span class="category-badge category-venue">Venue</span></td><td><div>Maria Rodriguez</div><div class="vendor-contact">maria@grandballroom.com · +1 (555) 123-4567</div></td><td class="text-right mono">$5,000.00</td><td class="text-right mono positive">$5,000.00</td><td class="text-right mono">$0.00</td><td class="text-center">—</td><td class="text-center"><span class="status-badge status-paid">Paid in Full</span></td></tr>
+              <tr><td class="vendor-name">Savory Delights Catering</td><td><span class="category-badge category-catering">Catering</span></td><td><div>James Chen</div><div class="vendor-contact">james@savorydelights.com · +1 (555) 234-5678</div></td><td class="text-right mono">$3,200.00</td><td class="text-right mono">$0.00</td><td class="text-right mono negative">$3,200.00</td><td class="text-center">May 1, 2025</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td></tr>
+              <tr><td class="vendor-name">Bloom & Petal Florals</td><td><span class="category-badge category-decor">Decor & Flowers</span></td><td><div>Sarah Bloom</div><div class="vendor-contact">sarah@bloompetal.com · +1 (555) 345-6789</div></td><td class="text-right mono">$1,800.00</td><td class="text-right mono">$0.00</td><td class="text-right mono negative">$1,800.00</td><td class="text-center">May 15, 2025</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td></tr>
+              <tr><td class="vendor-name">Lens & Light Photography</td><td><span class="category-badge category-photography">Photography</span></td><td><div>David Kim</div><div class="vendor-contact">david@lenslight.com · +1 (555) 456-7890</div></td><td class="text-right mono">$2,500.00</td><td class="text-right mono positive">$2,500.00</td><td class="text-right mono">$0.00</td><td class="text-center">—</td><td class="text-center"><span class="status-badge status-paid">Paid in Full</span></td></tr>
+              <tr><td class="vendor-name">Rhythm Masters DJ</td><td><span class="category-badge category-entertainment">Entertainment</span></td><td><div>Mike Rhythm</div><div class="vendor-contact">mike@rhythmmasters.com · +1 (555) 567-8901</div></td><td class="text-right mono">$1,200.00</td><td class="text-right mono">$0.00</td><td class="text-right mono negative">$1,200.00</td><td class="text-center">May 20, 2025</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td></tr>
+              <tr><td class="vendor-name">Sweet Crumb Bakery</td><td><span class="category-badge category-catering">Catering</span></td><td><div>Lisa Baker</div><div class="vendor-contact">lisa@sweetcrumb.com · +1 (555) 678-9012</div></td><td class="text-right mono">$650.00</td><td class="text-right mono">$0.00</td><td class="text-right mono negative">$650.00</td><td class="text-center">May 25, 2025</td><td class="text-center"><span class="status-badge status-pending">Pending</span></td></tr>
+              <tr><td class="vendor-name">Elite Limo Service</td><td><span class="category-badge category-transport">Transportation</span></td><td><div>Robert Driver</div><div class="vendor-contact">robert@elitelimo.com · +1 (555) 789-0123</div></td><td class="text-right mono">$800.00</td><td class="text-right mono">$0.00</td><td class="text-right mono negative">$800.00</td><td class="text-center">Apr 1, 2025 <span style="color: var(--color-error); font-size: 11px;">(OVERDUE)</span></td><td class="text-center"><span class="status-badge status-overdue">Overdue</span></td></tr>
+              <tr class="totals-row"><td colspan="3"><strong>TOTALS</strong></td><td class="text-right mono"><strong>$15,150.00</strong></td><td class="text-right mono positive"><strong>$7,500.00</strong></td><td class="text-right mono negative"><strong>$7,650.00</strong></td><td colspan="2"></td></tr>
+            </tbody>
+          </table>
+
+          <div style="margin-top: var(--space-6); display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4);">
+            <div class="summary-box primary"><div class="summary-label">Total Vendor Commitments</div><div class="summary-value mono">$15,150.00</div></div>
+            <div class="summary-box remaining"><div class="summary-label">Paid to Vendors</div><div class="summary-value positive mono">$7,500.00</div></div>
+            <div class="summary-box spent"><div class="summary-label">Outstanding Balance</div><div class="summary-value negative mono">$7,650.00</div></div>
+            <div class="summary-box vendors"><div class="summary-label">Overdue Amount</div><div class="summary-value warning mono">$800.00</div></div>
+          </div>
+
+          <p class="footer-note">Vendor payment tracking — share with accounting team or use for payment planning</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CSV EXPORT PREVIEW -->
+    <section class="sheet-panel" role="tabpanel" id="sheet-csv" aria-labelledby="csv-title">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="csv-title">CSV Export — Spreadsheet Ready</h2>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="downloadCSV('expenses')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download Expenses CSV
+            </button>
+            <button class="btn btn-secondary" onclick="downloadCSV('vendors')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download Vendors CSV
+            </button>
+            <button class="btn btn-secondary" onclick="downloadCSV('summary')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download Summary CSV
+            </button>
+          </div>
+        </div>
+        <div style="padding: var(--space-6);">
+          <h3 style="font-size: 14px; font-weight: 600; margin-bottom: var(--space-3); color: var(--color-ink-secondary);">Expenses CSV Preview</h3>
+          <pre class="csv-preview" id="csvExpenses"><span class="comment"># Event: Sarah & Mike's Wedding</span>
+<span class="comment"># Date: June 15, 2025</span>
+<span class="comment"># Budget: $25,000.00</span>
+<span class="comment"># Generated: December 23, 2026</span>
+<span class="header">Expense Name,Category,Vendor,Amount,Status,Due Date,Notes</span>
+<span class="string">Venue Deposit</span>,<span class="string">Venue</span>,<span class="string">Grand Ballroom Events</span>,<span class="number">5000.00</span>,<span class="string">Paid</span>,<span class="string">2025-01-15</span>,<span class="string">50% deposit for Grand Ballroom</span>
+<span class="string">Catering - Main Course</span>,<span class="string">Catering</span>,<span class="string">Savory Delights Catering</span>,<span class="number">3200.00</span>,<span class="string">Pending</span>,<span class="string">2025-05-01</span>,<span class="string">150 guests, plated dinner</span>
+<span class="string">Floral Arrangements</span>,<span class="string">Decor & Flowers</span>,<span class="string">Bloom & Petal Florals</span>,<span class="number">1800.00</span>,<span class="string">Pending</span>,<span class="string">2025-05-15</span>,<span class="string">Ceremony arch, centerpieces, bouquets</span>
+<span class="string">Photography Package</span>,<span class="string">Photography</span>,<span class="string">Lens & Light Photography</span>,<span class="number">2500.00</span>,<span class="string">Paid</span>,<span class="string">2025-02-01</span>,<span class="string">8 hours coverage + engagement session</span>
+<span class="string">DJ & Sound System</span>,<span class="string">Entertainment</span>,<span class="string">Rhythm Masters DJ</span>,<span class="number">1200.00</span>,<span class="string">Pending</span>,<span class="string">2025-05-20</span>,<span class="string">5 hours + ceremony mic</span>
+<span class="string">Wedding Cake</span>,<span class="string">Catering</span>,<span class="string">Sweet Crumb Bakery</span>,<span class="number">650.00</span>,<span class="string">Pending</span>,<span class="string">2025-05-25</span>,<span class="string">3-tier, vanilla & chocolate</span>
+<span class="string">Bridal Attire</span>,<span class="string">Attire</span>,<span class="string"></span>,<span class="number">2100.00</span>,<span class="string">Paid</span>,<span class="string">2025-03-01</span>,<span class="string">Dress + alterations</span>
+<span class="string">Transportation</span>,<span class="string">Transportation</span>,<span class="string">Elite Limo Service</span>,<span class="number">800.00</span>,<span class="string">Overdue</span>,<span class="string">2025-04-01</span>,<span class="string">Limo for wedding party</span>
+<span class="string">Test Expense 2</span>,<span class="string">Catering</span>,<span class="string"></span>,<span class="number">250.00</span>,<span class="string">Pending</span>,<span class="string"></span>,<span class="string"></span></pre>
+
+          <h3 style="font-size: 14px; font-weight: 600; margin-top: var(--space-6); margin-bottom: var(--space-3); color: var(--color-ink-secondary);">Vendors CSV Preview</h3>
+          <pre class="csv-preview" id="csvVendors"><span class="comment"># Event: Sarah & Mike's Wedding</span>
+<span class="comment"># Date: June 15, 2025</span>
+<span class="comment"># Generated: December 23, 2026</span>
+<span class="header">Vendor Name,Category,Contact Person,Email,Phone,Address,Total Committed,Paid,Outstanding,Notes</span>
+<span class="string">Grand Ballroom Events</span>,<span class="string">Venue</span>,<span class="string">Maria Rodriguez</span>,<span class="string">maria@grandballroom.com</span>,<span class="string">+1 (555) 123-4567</span>,<span class="string">123 Celebration Ave, Springfield</span>,<span class="number">5000.00</span>,<span class="number">5000.00</span>,<span class="number">0.00</span>,<span class="string">Includes tables, chairs, linens</span>
+<span class="string">Savory Delights Catering</span>,<span class="string">Catering</span>,<span class="string">James Chen</span>,<span class="string">james@savorydelights.com</span>,<span class="string">+1 (555) 234-5678</span>,<span class="string">456 Flavor St, Springfield</span>,<span class="number">3200.00</span>,<span class="number">0.00</span>,<span class="number">3200.00</span>,<span class="string">Tasting scheduled for March 15</span>
+<span class="string">Bloom & Petal Florals</span>,<span class="string">Decor & Flowers</span>,<span class="string">Sarah Bloom</span>,<span class="string">sarah@bloompetal.com</span>,<span class="string">+1 (555) 345-6789</span>,<span class="string">789 Garden Rd, Springfield</span>,<span class="number">1800.00</span>,<span class="number">0.00</span>,<span class="number">1800.00</span>,<span class="string">Seasonal flowers, eco-friendly</span>
+<span class="string">Lens & Light Photography</span>,<span class="string">Photography</span>,<span class="string">David Kim</span>,<span class="string">david@lenslight.com</span>,<span class="string">+1 (555) 456-7890</span>,<span class="string">321 Shutter Ln, Springfield</span>,<span class="number">2500.00</span>,<span class="number">2500.00</span>,<span class="number">0.00</span>,<span class="string">Second shooter included</span>
+<span class="string">Rhythm Masters DJ</span>,<span class="string">Entertainment</span>,<span class="string">Mike Rhythm</span>,<span class="string">mike@rhythmmasters.com</span>,<span class="string">+1 (555) 567-8901</span>,<span class="string">654 Beat Blvd, Springfield</span>,<span class="number">1200.00</span>,<span class="number">0.00</span>,<span class="number">1200.00</span>,<span class="string">Backup equipment guaranteed</span>
+<span class="string">Sweet Crumb Bakery</span>,<span class="string">Catering</span>,<span class="string">Lisa Baker</span>,<span class="string">lisa@sweetcrumb.com</span>,<span class="string">+1 (555) 678-9012</span>,<span class="string">987 Sugar St, Springfield</span>,<span class="number">650.00</span>,<span class="number">0.00</span>,<span class="number">650.00</span>,<span class="string">Gluten-free options available</span>
+<span class="string">Elite Limo Service</span>,<span class="string">Transportation</span>,<span class="string">Robert Driver</span>,<span class="string">robert@elitelimo.com</span>,<span class="string">+1 (555) 789-0123</span>,<span class="string">147 Luxury Dr, Springfield</span>,<span class="number">800.00</span>,<span class="number">0.00</span>,<span class="number">800.00</span>,<span class="string">3 vehicles, champagne included</span></pre>
+
+          <h3 style="font-size: 14px; font-weight: 600; margin-top: var(--space-6); margin-bottom: var(--space-3); color: var(--color-ink-secondary);">Budget Summary CSV Preview</h3>
+          <pre class="csv-preview" id="csvSummary"><span class="comment"># Event: Sarah & Mike's Wedding</span>
+<span class="comment"># Date: June 15, 2025</span>
+<span class="comment"># Generated: December 23, 2026</span>
+<span class="header">Metric,Value</span>
+<span class="string">Total Budget</span>,<span class="number">25000.00</span>
+<span class="string">Total Committed</span>,<span class="number">17500.00</span>
+<span class="string">Remaining Budget</span>,<span class="number">7500.00</span>
+<span class="string">Budget Utilization %</span>,<span class="number">70.0</span>
+<span class="string">Paid to Date</span>,<span class="number">9600.00</span>
+<span class="string">Pending Payments</span>,<span class="number">7100.00</span>
+<span class="string">Overdue Payments</span>,<span class="number">800.00</span>
+<span class="string">Active Vendors</span>,<span class="number">8</span>
+<span class="string">Total Expenses</span>,<span class="number">9</span>
+<span class="header">Category,Committed,Paid,Outstanding</span>
+<span class="string">Venue</span>,<span class="number">5000.00</span>,<span class="number">5000.00</span>,<span class="number">0.00</span>
+<span class="string">Catering</span>,<span class="number">3850.00</span>,<span class="number">0.00</span>,<span class="number">3850.00</span>
+<span class="string">Decor & Flowers</span>,<span class="number">1800.00</span>,<span class="number">0.00</span>,<span class="number">1800.00</span>
+<span class="string">Photography</span>,<span class="number">2500.00</span>,<span class="number">2500.00</span>,<span class="number">0.00</span>
+<span class="string">Entertainment</span>,<span class="number">1200.00</span>,<span class="number">0.00</span>,<span class="number">1200.00</span>
+<span class="string">Attire</span>,<span class="number">2100.00</span>,<span class="number">2100.00</span>,<span class="number">0.00</span>
+<span class="string">Transportation</span>,<span class="number">800.00</span>,<span class="number">0.00</span>,<span class="number">800.00</span>
+<span class="string">Other</span>,<span class="number">250.00</span>,<span class="number">0.00</span>,<span class="number">250.00</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENT TIMELINE -->
+    <section class="sheet-panel" role="tabpanel" id="sheet-timeline" aria-labelledby="timeline-title">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="timeline-title">Payment Timeline — Chronological</h2>
+          <div class="card-actions">
+            <button class="btn btn-secondary" onclick="downloadSheet('timeline')">Download HTML</button>
+            <button class="btn btn-primary" onclick="window.print()">Print / PDF</button>
+          </div>
+        </div>
+        <div class="budget-sheet" style="padding: var(--space-8);">
+          <header class="sheet-header">
+            <h2>Payment Timeline — Sarah & Mike's Wedding</h2>
+            <div class="event-meta"><span>📅 June 15, 2025</span><span>💰 Total: $17,500.00</span></div>
+          </header>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-success-soft); border: 1px solid var(--color-success); border-radius: var(--radius-md); border-left: 4px solid var(--color-success);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-success);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-success);">Feb 1</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>Photography Package</strong>
+                  <span class="status-badge status-paid">Paid</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">Lens & Light Photography</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-success);">$2,500.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">8 hours coverage + engagement session</div>
+              </div>
+            </article>
+
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-canvas-soft); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); border-left: 4px solid var(--color-ink);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-hairline);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-ink);">Mar 1</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>Bridal Attire</strong>
+                  <span class="status-badge status-paid">Paid</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">— (Direct purchase)</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-ink);">$2,100.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">Dress + alterations</div>
+              </div>
+            </article>
+
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-error-soft); border: 1px solid var(--color-error); border-radius: var(--radius-md); border-left: 4px solid var(--color-error);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-error);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-error);">Apr 1</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>Transportation</strong>
+                  <span class="status-badge status-overdue">Overdue</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">Elite Limo Service</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-error);">$800.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">Limo for wedding party — <strong>ACTION REQUIRED</strong></div>
+              </div>
+            </article>
+
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-warning-soft); border: 1px solid var(--color-warning); border-radius: var(--radius-md); border-left: 4px solid var(--color-warning);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-warning);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-warning);">May 1</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>Catering — Main Course</strong>
+                  <span class="status-badge status-pending">Pending</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">Savory Delights Catering</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-warning);">$3,200.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">150 guests, plated dinner</div>
+              </div>
+            </article>
+
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-warning-soft); border: 1px solid var(--color-warning); border-radius: var(--radius-md); border-left: 4px solid var(--color-warning);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-warning);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-warning);">May 15</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>Floral Arrangements</strong>
+                  <span class="status-badge status-pending">Pending</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">Bloom & Petal Florals</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-warning);">$1,800.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">Ceremony arch, centerpieces, bouquets</div>
+              </div>
+            </article>
+
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-warning-soft); border: 1px solid var(--color-warning); border-radius: var(--radius-md); border-left: 4px solid var(--color-warning);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-warning);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-warning);">May 20</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>DJ & Sound System</strong>
+                  <span class="status-badge status-pending">Pending</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">Rhythm Masters DJ</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-warning);">$1,200.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">5 hours + ceremony mic</div>
+              </div>
+            </article>
+
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-warning-soft); border: 1px solid var(--color-warning); border-radius: var(--radius-md); border-left: 4px solid var(--color-warning);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-warning);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-warning);">May 25</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>Wedding Cake</strong>
+                  <span class="status-badge status-pending">Pending</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">Sweet Crumb Bakery</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-warning);">$650.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">3-tier, vanilla & chocolate</div>
+              </div>
+            </article>
+
+            <article style="display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--color-warning-soft); border: 1px solid var(--color-warning); border-radius: var(--radius-md); border-left: 4px solid var(--color-warning);">
+              <div style="min-width: 100px; text-align: center; padding-right: var(--space-4); border-right: 1px solid var(--color-warning);">
+                <div style="font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--color-warning);">TBD</div>
+                <div style="font-size: 11px; color: var(--color-ink-muted); text-transform: uppercase;">2025</div>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-1);">
+                  <strong>Test Expense 2</strong>
+                  <span class="status-badge status-pending">Pending</span>
+                </div>
+                <div style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: var(--space-1);">—</div>
+                <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--color-warning);">$250.00</div>
+                <div style="font-size: 12px; color: var(--color-ink-muted);">Uncategorized test expense</div>
+              </div>
+            </article>
+          </div>
+
+          <div style="margin-top: var(--space-8); display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4);">
+            <div class="summary-box error"><div class="summary-label">Overdue</div><div class="summary-value negative mono">$800.00</div></div>
+            <div class="summary-box warning"><div class="summary-label">Due Next 30 Days</div><div class="summary-value warning mono">$6,850.00</div></div>
+            <div class="summary-box primary"><div class="summary-label">Paid to Date</div><div class="summary-value positive mono">$4,600.00</div></div>
+            <div class="summary-box vendors"><div class="summary-label">Total Remaining</div><div class="summary-value mono">$7,900.00</div></div>
+          </div>
+
+          <p class="footer-note">Chronological payment timeline — ideal for cash flow planning and vendor coordination</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.sheet-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sheet-tab').forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.sheet-panel').forEach(p => p.classList.remove('active'));
+
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        document.getElementById('sheet-' + tab.dataset.sheet).classList.add('active');
+      });
+    });
+
+    // Download functions
+    function downloadSheet(type) {
+      const sheet = document.getElementById('sheet-' + type).cloneNode(true);
+      // Remove action buttons for clean download
+      sheet.querySelectorAll('.card-header, .card-actions, .btn').forEach(el => el.remove());
+
+      const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Budget Sheet - ${type}</title>
+<style>
+${document.querySelector('style').textContent}
+@media print { body { padding: 0; } .header, .sheet-selector { display: none !important; } }
+</style></head><body>${sheet.outerHTML}</body></html>`;
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `budget-sheet-${type}-${new Date().toISOString().split('T')[0]}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadCSV(type) {
+      let csv = '', filename = '';
+      const eventName = 'Sarah_Mikes_Wedding';
+      const date = new Date().toISOString().split('T')[0];
+
+      if (type === 'expenses') {
+        filename = `${eventName}_expenses_${date}.csv`;
+        csv = `# Event: Sarah & Mike's Wedding
+# Date: June 15, 2025
+# Budget: $25,000.00
+# Generated: ${date}
+Expense Name,Category,Vendor,Amount,Status,Due Date,Notes
+Venue Deposit,Venue,Grand Ballroom Events,5000.00,Paid,2025-01-15,"50% deposit for Grand Ballroom"
+Catering - Main Course,Catering,Savory Delights Catering,3200.00,Pending,2025-05-01,"150 guests, plated dinner"
+Floral Arrangements,Decor & Flowers,Bloom & Petal Florals,1800.00,Pending,2025-05-15,"Ceremony arch, centerpieces, bouquets"
+Photography Package,Photography,Lens & Light Photography,2500.00,Paid,2025-02-01,"8 hours coverage + engagement session"
+DJ & Sound System,Entertainment,Rhythm Masters DJ,1200.00,Pending,2025-05-20,"5 hours + ceremony mic"
+Wedding Cake,Catering,Sweet Crumb Bakery,650.00,Pending,2025-05-25,"3-tier, vanilla & chocolate"
+Bridal Attire,Attire,,2100.00,Paid,2025-03-01,"Dress + alterations"
+Transportation,Transportation,Elite Limo Service,800.00,Overdue,2025-04-01,"Limo for wedding party"
+Test Expense 2,Catering,,250.00,Pending,,`;
+      } else if (type === 'vendors') {
+        filename = `${eventName}_vendors_${date}.csv`;
+        csv = `# Event: Sarah & Mike's Wedding
+# Date: June 15, 2025
+# Generated: ${date}
+Vendor Name,Category,Contact Person,Email,Phone,Address,Total Committed,Paid,Outstanding,Notes
+Grand Ballroom Events,Venue,Maria Rodriguez,maria@grandballroom.com,+1 (555) 123-4567,"123 Celebration Ave, Springfield",5000.00,5000.00,0.00,"Includes tables, chairs, linens"
+Savory Delights Catering,Catering,James Chen,james@savorydelights.com,+1 (555) 234-5678,"456 Flavor St, Springfield",3200.00,0.00,3200.00,"Tasting scheduled for March 15"
+Bloom & Petal Florals,Decor & Flowers,Sarah Bloom,sarah@bloompetal.com,+1 (555) 345-6789,"789 Garden Rd, Springfield",1800.00,0.00,1800.00,"Seasonal flowers, eco-friendly"
+Lens & Light Photography,Photography,David Kim,david@lenslight.com,+1 (555) 456-7890,"321 Shutter Ln, Springfield",2500.00,2500.00,0.00,"Second shooter included"
+Rhythm Masters DJ,Entertainment,Mike Rhythm,mike@rhythmmasters.com,+1 (555) 567-8901,"654 Beat Blvd, Springfield",1200.00,0.00,1200.00,"Backup equipment guaranteed"
+Sweet Crumb Bakery,Catering,Lisa Baker,lisa@sweetcrumb.com,+1 (555) 678-9012,"987 Sugar St, Springfield",650.00,0.00,650.00,"Gluten-free options available"
+Elite Limo Service,Transportation,Robert Driver,robert@elitelimo.com,+1 (555) 789-0123,"147 Luxury Dr, Springfield",800.00,0.00,800.00,"3 vehicles, champagne included"`;
+      } else if (type === 'summary') {
+        filename = `${eventName}_summary_${date}.csv`;
+        csv = `# Event: Sarah & Mike's Wedding
+# Date: June 15, 2025
+# Generated: ${date}
+Metric,Value
+Total Budget,25000.00
+Total Committed,17500.00
+Remaining Budget,7500.00
+Budget Utilization %,70.0
+Paid to Date,9600.00
+Pending Payments,7100.00
+Overdue Payments,800.00
+Active Vendors,8
+Total Expenses,9
+Category,Committed,Paid,Outstanding
+Venue,5000.00,5000.00,0.00
+Catering,3850.00,0.00,3850.00
+Decor & Flowers,1800.00,0.00,1800.00
+Photography,2500.00,2500.00,0.00
+Entertainment,1200.00,0.00,1200.00
+Attire,2100.00,2100.00,0.00
+Transportation,800.00,0.00,800.00
+Other,250.00,0.00,250.00`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Keyboard navigation for tabs
+    document.addEventListener('keydown', (e) => {
+      if (e.target.classList.contains('sheet-tab')) {
+        const tabs = Array.from(document.querySelectorAll('.sheet-tab'));
+        const index = tabs.indexOf(e.target);
+        let newIndex = index;
+        if (e.key === 'ArrowRight') newIndex = (index + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') newIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') newIndex = 0;
+        else if (e.key === 'End') newIndex = tabs.length - 1;
+        if (newIndex !== index) tabs[newIndex].click(), tabs[newIndex].focus();
+      }
+    });
+  </script>
+</body>
+</html>
